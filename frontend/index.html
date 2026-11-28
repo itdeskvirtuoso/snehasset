@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>SNEH · IT Asset Management System</title>
+    <link rel="icon" type="image/png" href="sneh-icon.png">
+    <link rel="apple-touch-icon" href="sneh-icon-180.png">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <!-- SPEED: Chart.js and SweetAlert2 download in parallel without blocking the first paint
+         (defer). The Excel (SheetJS) and PDF (jsPDF) libraries - about 2 MB - are no longer
+         loaded with the page at all: main.js loadExportLibrary() fetches them the first time
+         someone clicks Export Excel / Export PDF. -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Design system -->
+    <link rel="stylesheet" href="styles.css?v=40">
+    <link rel="stylesheet" href="components.css?v=43">
+</head>
+
+<body class="app-body">
+    <div id="app-root">
+        <!-- ====== HEADER SKY BAND ====== -->
+        <header class="app-header">
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open menu"><i
+                    class="fa-solid fa-bars"></i></button>
+
+            <a class="hdr-brand hdr-enter" href="#index" aria-label="SNEH dashboard">
+                <span class="hdr-logo">
+                    <span class="hdr-mark"><img src="sneh-logo.png" alt="SNEH Precast &amp; ConstoSolutions Pvt. Ltd." width="292" height="66"></span>
+                </span>
+                <span class="hdr-subtitle">IT Asset Management</span>
+            </a>
+
+            <!-- Slideshow: --img is the banner, --fy the focal row kept in the strip -->
+            <div class="hdr-slideshow" aria-hidden="true">
+                <!-- Header photos are cut to the band the 100px strip shows (img/hdr-*.jpg, ~130-200 KB
+                     instead of ~550 KB); same --fy, so the framing is exactly as before -->
+                <div class="hdr-slides">
+                    <!-- Pune IT park at dusk: roofline, sunset sky and crane -->
+                    <div class="hdr-slide" style="--img:url('img/hdr-it-park.jpg'); --fy:36%"></div>
+                    <!-- AP4 Tech Park lit sign at dusk (banner cut made from img/images.jpg) -->
+                    <div class="hdr-slide" style="--img:url('img/AP4-Tech-Park-banner.jpg'); --fy:50%"></div>
+                    <!-- Tech park entrance: the "TECH PARK" nameplate and greenery -->
+                    <div class="hdr-slide" style="--img:url('img/hdr-entrance.jpg'); --fy:88%"></div>
+                    <!-- Tech park by day: blue sky, clouds and the full building line -->
+                    <div class="hdr-slide" style="--img:url('img/hdr-tech-park.jpg'); --fy:33%"></div>
+                </div>
+                <div class="hdr-dots"></div>
+            </div>
+
+            <div class="hdr-controls hdr-enter">
+                <div class="search-bar hdr-surface">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="global-search-input" placeholder="Search Assets, Software, Serials..."
+                        aria-label="Search assets">
+                    <span class="kbd-chip">Ctrl K</span>
+                    <div id="global-search-results" class="search-dropdown"></div>
+                </div>
+                <!-- Signed-in user, filled from the database by renderSignedInUser() in main.js -->
+                <button type="button" class="hdr-chip hdr-surface" id="hdr-user" onclick="openProfileModal()"
+                    title="My profile">
+                    <span class="hdr-user-avatar" id="hdr-user-initial" aria-hidden="true"></span>
+                    <span class="hdr-chip-label">Signed in</span>
+                    <span class="hdr-chip-value" id="hdr-user-name">…</span>
+                    <span class="hdr-user-role" id="hdr-user-role"></span>
+                </button>
+            </div>
+
+            <div class="hdr-tagline hdr-enter" aria-label="Every asset tracked and secured">
+                <span>Every Asset</span>
+                <span>Tracked &amp;</span>
+                <span>Secured</span>
+            </div>
+
+            <div class="hdr-deco" aria-hidden="true">
+                <span class="hdr-orb o1"></span>
+                <span class="hdr-orb o2"></span>
+                <svg class="hdr-circuit" viewBox="0 0 600 100" preserveAspectRatio="none">
+                    <path d="M0 78 H140 L165 55 H300 L322 34 H470 L492 14 H600" />
+                    <path d="M40 96 H210 L232 74 H390 L412 92 H600" />
+                    <path class="pulse" d="M0 78 H140 L165 55 H300 L322 34 H470 L492 14 H600" />
+                    <path class="pulse p2" d="M40 96 H210 L232 74 H390 L412 92 H600" />
+                </svg>
+            </div>
+            <span class="hdr-spotlight" aria-hidden="true"></span>
+        </header>
+        <div class="hdr-drl" aria-hidden="true"></div>
+        <!-- Light rail on the page scrollbar; app-shell.js keeps its beacon on the thumb -->
+        <div class="content-drl" aria-hidden="true"></div>
+
+        <div class="app-container">
+            <!-- ====== SIDEBAR ====== -->
+            <aside class="sidebar" aria-label="Main navigation">
+                <span class="sidebar-drl" aria-hidden="true"></span>
+                <div class="sidebar-top">
+                    <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="true"
+                        data-tip="Expand menu (Ctrl+B)"><i class="fa-solid fa-bars"></i><span>Menu</span></button>
+                    <button class="mobile-menu-close" onclick="toggleMobileMenu()" aria-label="Close menu"><i
+                            class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="company-switcher" role="group" aria-label="Ownership scope">
+                    <button class="switcher-btn active" onclick="setGlobalOwnership('All', this)">All <span
+                            class="switcher-count" id="own-count-all">--</span></button>
+                    <button class="switcher-btn" onclick="setGlobalOwnership('SNEH', this)">SNEH <span
+                            class="switcher-count" id="own-count-sneh">--</span></button>
+                    <button class="switcher-btn" onclick="setGlobalOwnership('Rental', this)">Rental <span
+                            class="switcher-count" id="own-count-rental">--</span></button>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <div class="nav-group">
+                        <div class="nav-section-title">Main</div>
+                        <ul class="nav-links">
+                            <li class="active"><a href="#index"><i class="nav-ico"><svg class="nav-svg nv-dash" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" opacity=".14"/><circle class="nv-ring" cx="16.5" cy="7.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="14 6.1" stroke-linecap="round"/><rect class="nv-bar b1" x="4.5" y="11" width="3" height="8" rx="1.2" fill="currentColor"/><rect class="nv-bar b2" x="9" y="7" width="3" height="12" rx="1.2" fill="currentColor" opacity=".75"/><rect class="nv-bar b3" x="13.5" y="13" width="3" height="6" rx="1.2" fill="currentColor" opacity=".55"/><rect x="4" y="19.6" width="16" height="1.4" rx=".7" fill="currentColor" opacity=".35"/></svg></i><span
+                                        class="nav-label">Dashboard</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <div class="nav-section-title">Assets</div>
+                        <ul class="nav-links">
+                            <li><a href="#assets"><i class="nav-ico"><svg class="nav-svg nv-assets" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="15" height="10.5" rx="1.8" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="1.8"/><path class="nv-glint" d="M6 7.2 l3 -1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/><path d="M1.5 17 h19 l-1.4 2.6 h-16.2z" fill="currentColor"/><g class="nv-plus"><circle cx="19" cy="6" r="4.2" fill="currentColor"/><path d="M17 6h4M19 4v4" stroke="var(--nav-plus, #fff)" stroke-width="1.6" stroke-linecap="round"/></g></svg></i><span class="nav-label">Asset
+                                        Master</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <div class="nav-section-title">Management</div>
+                        <ul class="nav-links">
+                            <li><a href="#warranty"><i class="nav-ico"><svg class="nav-svg nv-warranty" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><clipPath id="nv-shield-clip"><path d="M12 2.2 l8 3.1 v5.9 c0 5 -3.4 8.9 -8 10.6 c-4.6 -1.7 -8 -5.6 -8 -10.6 v-5.9z"/></clipPath></defs><path d="M12 2.2 l8 3.1 v5.9 c0 5 -3.4 8.9 -8 10.6 c-4.6 -1.7 -8 -5.6 -8 -10.6 v-5.9z" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g clip-path="url(#nv-shield-clip)"><rect class="nv-sheen" x="-6" y="-2" width="4" height="30" fill="currentColor" opacity=".35" transform="rotate(25 12 12)"/></g><path class="nv-check" d="M8 12.2 l2.8 2.8 5.4 -5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="20" stroke-dasharray="20"/></svg></i><span
+                                        class="nav-label">Warranty Mgmt</span></a></li>
+                            <li><a href="#reports"><i class="nav-ico"><svg class="nav-svg nv-reports" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 2.5 h9.5 l4.5 4.5 v13 a1.5 1.5 0 0 1 -1.5 1.5 h-12.5 a1.5 1.5 0 0 1 -1.5 -1.5 v-16 a1.5 1.5 0 0 1 1.5 -1.5z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 2.5 v4.5 h4.5" fill="currentColor" opacity=".45"/><rect class="nv-line l1" x="7" y="7.5" width="6" height="1.6" rx=".8" fill="currentColor"/><rect class="nv-line l2" x="7" y="10.6" width="9" height="1.6" rx=".8" fill="currentColor" opacity=".6"/><rect class="nv-bar b1" x="7" y="15" width="2.2" height="4" rx=".6" fill="currentColor"/><rect class="nv-bar b2" x="10.4" y="13.5" width="2.2" height="5.5" rx=".6" fill="currentColor" opacity=".75"/><rect class="nv-bar b3" x="13.8" y="16" width="2.2" height="3" rx=".6" fill="currentColor" opacity=".55"/></svg></i><span
+                                        class="nav-label">Reports</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <div class="nav-section-title">Administration</div>
+                        <ul class="nav-links">
+                            <li><a href="#settings"><i class="nav-ico"><svg class="nav-svg nv-settings" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="nv-gear-big" d="M10.00 3.80 L11.56 2.15 L13.06 2.61 L13.44 4.84 L14.38 5.62 L16.65 5.56 L17.39 6.94 L16.08 8.79 L16.20 10.00 L17.85 11.56 L17.39 13.06 L15.16 13.44 L14.38 14.38 L14.44 16.65 L13.06 17.39 L11.21 16.08 L10.00 16.20 L8.44 17.85 L6.94 17.39 L6.56 15.16 L5.62 14.38 L3.35 14.44 L2.61 13.06 L3.92 11.21 L3.80 10.00 L2.15 8.44 L2.61 6.94 L4.84 6.56 L5.62 5.62 L5.56 3.35 L6.94 2.61 L8.79 3.92Z M12.60 10.00 a2.6 2.6 0 1 0 -5.20 0 a2.6 2.6 0 1 0 5.20 0Z" fill="currentColor" fill-rule="evenodd"/><path class="nv-gear-small" d="M18.50 14.70 L19.79 13.67 L21.00 14.17 L21.19 15.81 L21.79 16.60 L23.33 17.21 L23.50 18.50 L22.17 19.48 L21.79 20.40 L22.04 22.04 L21.00 22.83 L19.48 22.17 L18.50 22.30 L17.21 23.33 L16.00 22.83 L15.81 21.19 L15.21 20.40 L13.67 19.79 L13.50 18.50 L14.83 17.52 L15.21 16.60 L14.96 14.96 L16.00 14.17 L17.52 14.83Z M20.00 18.50 a1.5 1.5 0 1 0 -3.00 0 a1.5 1.5 0 1 0 3.00 0Z" fill="currentColor" fill-rule="evenodd" opacity=".65"/></svg></i><span
+                                        class="nav-label">Settings</span></a></li>
+                        </ul>
+                    </div>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <button type="button" class="user-profile" id="user-profile-menu"
+                        onclick="openProfileModal(); return false;" data-tip="My Profile">
+                        <span class="avatar">
+                            <span id="user-initial"></span>
+                            <img id="user-avatar" src="" alt="" hidden>
+                        </span>
+                        <span class="user-meta">
+                            <span id="user-name">Loading...</span>
+                            <span id="user-role">...</span>
+                        </span>
+                    </button>
+                    <button type="button" class="logout-btn" onclick="confirmLogout()" title="Logout"
+                        aria-label="Logout"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+                </div>
+            </aside>
+            <div class="drawer-backdrop" aria-hidden="true"></div>
+
+            <!-- ====== MAIN ====== -->
+            <main class="main-content">
+                <div class="content-area">
+
+                    <!-- Dashboard Content -->
+                    <div id="view-index" class="page-view">
+                        <div class="dashboard">
+                            <div class="dashboard-header">
+                                <h1><i class="fa-solid fa-chart-pie"></i> SNEH Precast &amp; ConstoSolutions Pvt. Ltd.
+                                    <span class="page-header-tag">AssetPro IT</span>
+                                </h1>
+                                <div class="page-header-actions">
+                                    <p class="page-subtitle">Real-time analytics &amp; asset lifecycle intelligence</p>
+                                    <!-- Plant: every card, chart and card pop-up below shows only this plant (main.js setDashboardPlant) -->
+                                    <label class="dash-plant" title="Show the dashboard for one plant">
+                                        <i class="fa-solid fa-industry" aria-hidden="true"></i>
+                                        <select id="dashboard-plant" aria-label="Plant" onchange="setDashboardPlant(this.value)">
+                                            <option value="">All Plants</option>
+                                            <option value="Markal - Udrain">Markal - Udrain</option>
+                                            <option value="Pipe Plant">Pipe Plant</option>
+                                            <option value="Bhawdi">Bhawdi</option>
+                                            <option value="Nere">Nere</option>
+                                            <option value="Head Office">Head Office</option>
+                                            <option value="Salumbre">Salumbre</option>
+                                            <option value="Admixture">Admixture</option>
+                                            <option value="DMM">DMM</option>
+                                        </select>
+                                    </label>
+                                    <button class="primary-btn" onclick="window.location.hash='#assets'"><i
+                                            class="fa-solid fa-plus"></i> Add New Asset</button>
+                                </div>
+                            </div>
+
+                            <!-- KPI Cards -->
+                            <div class="kpi-grid dash-kpis" id="kpi-grid">
+                                <div class="kpi-card" id="kpi-total-card" role="button" tabindex="0" onclick="openKpiModal('Total')">
+                                    <div class="kpi-info">
+                                        <p class="kpi-label">Total IT Assets</p>
+                                        <h3 class="kpi-value" id="kpi-total">--</h3>
+                                        <p class="kpi-sub" id="kpi-total-sub" title="Every asset in the register for the selected ownership tab">—</p>
+                                    </div>
+                                    <div class="kpi-art kpi-ill-wrap" aria-hidden="true">
+                                        <svg class="kpi-ill ill-total" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+                                          <defs>
+                                            <linearGradient id="tt-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b57c"/><stop offset="1" stop-color="#c38a4f"/></linearGradient>
+                                            <linearGradient id="tt-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b47d45"/><stop offset="1" stop-color="#9a6634"/></linearGradient>
+                                            <linearGradient id="tt-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3cf9f"/><stop offset="1" stop-color="#e5b67f"/></linearGradient>
+                                            <linearGradient id="tt-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+                                          </defs>
+                                          <ellipse class="ill-shadow" cx="48" cy="87" rx="34" ry="4" fill="#0f172a" opacity=".14"/>
+                                          <!-- bottom box -->
+                                          <path d="M10 56 h44 v28 h-44z" fill="url(#tt-front)"/>
+                                          <path d="M54 56 l12 -9 v28 l-12 9z" fill="url(#tt-side)"/>
+                                          <path d="M10 56 l12 -9 h44 l-12 9z" fill="url(#tt-top)"/>
+                                          <path d="M28 56 l12 -9 h8 l-12 9z" fill="#fff" opacity=".35"/>
+                                          <rect x="15" y="64" width="18" height="12" rx="1.5" fill="#fff" opacity=".92"/>
+                                          <path d="M17.5 67v6M19.5 67v6M21 67v6M23.5 67v6M25 67v6M27.5 67v6M30 67v6" stroke="#334155" stroke-width="1"/>
+                                          <path d="M10 56 h44 v28 h-44z" fill="none" stroke="#7c4a1e" stroke-opacity=".25"/>
+                                          <!-- top box (lifts on hover) -->
+                                          <g class="ill-lift">
+                                            <path d="M24 32 h34 v24 h-34z" fill="url(#tt-blue)"/>
+                                            <path d="M58 32 l10 -8 v24 l-10 8z" fill="#1d4ed8"/>
+                                            <path d="M24 32 l10 -8 h34 l-10 8z" fill="#93c5fd"/>
+                                            <path d="M38 32 l10 -8 h6 l-10 8z" fill="#fff" opacity=".45"/>
+                                            <rect x="29" y="38" width="13" height="4" rx="2" fill="#fff" opacity=".85"/>
+                                            <rect x="29" y="45" width="20" height="2.5" rx="1.25" fill="#fff" opacity=".55"/>
+                                          </g>
+                                          <g class="ill-spark" fill="#f59e0b">
+                                            <path d="M78 18 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z"/>
+                                            <circle cx="86" cy="34" r="1.8"/>
+                                          </g>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="kpi-card tone-green" role="button" tabindex="0"
+                                    onclick="openKpiModal('In Use')">
+                                    <div class="kpi-info">
+                                        <p class="kpi-label">Assets In Use</p>
+                                        <h3 class="kpi-value" id="kpi-in-use">--</h3>
+                                        <p class="kpi-sub" id="kpi-in-use-sub" title="Assets whose status is "In Use" — handed to an employee">—</p>
+                                    </div>
+                                    <div class="kpi-art kpi-ill-wrap" aria-hidden="true">
+                                        <svg class="kpi-ill ill-inuse" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+                                          <defs>
+                                            <linearGradient id="iu-bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4658"/><stop offset="1" stop-color="#1e293b"/></linearGradient>
+                                            <linearGradient id="iu-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcfce7"/><stop offset="1" stop-color="#86efac"/></linearGradient>
+                                            <linearGradient id="iu-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+                                            <linearGradient id="iu-badge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+                                          </defs>
+                                          <ellipse class="ill-shadow" cx="48" cy="85" rx="38" ry="4" fill="#0f172a" opacity=".14"/>
+                                          <rect x="16" y="20" width="64" height="44" rx="4" fill="url(#iu-bezel)"/>
+                                          <rect class="ill-screen" x="20" y="24" width="56" height="36" rx="2" fill="url(#iu-screen)"/>
+                                          <circle cx="48" cy="37" r="6.5" fill="#166534"/>
+                                          <path d="M36 56 q12 -14 24 0z" fill="#166534"/>
+                                          <path d="M20 24 h22 l-14 36 h-8z" fill="#fff" opacity=".18"/>
+                                          <path class="ill-cursor" d="M56 30 l0 10 l2.6 -2.4 l1.8 4 l1.6 -.8 l-1.8 -3.9 l3.5 -.2z" fill="#fff" stroke="#0f172a" stroke-width=".9" stroke-linejoin="round"/>
+                                          <g class="ill-typing" fill="#15803d"><circle cx="64" cy="54" r="1.4"/><circle cx="68" cy="54" r="1.4"/><circle cx="72" cy="54" r="1.4"/></g>
+                                          <path d="M8 66 h80 l-6 10 h-68z" fill="url(#iu-base)"/>
+                                          <path d="M8 66 h80 v1.6 h-80z" fill="#f8fafc"/>
+                                          <rect x="40" y="69" width="16" height="4" rx="1" fill="#64748b" opacity=".35"/>
+                                          <g class="ill-badge">
+                                            <circle cx="76" cy="22" r="11" fill="url(#iu-badge)" stroke="#fff" stroke-width="2.5"/>
+                                            <path d="M70.5 22.5 l4 4 7.5 -8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                          </g>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="kpi-card tone-amber" role="button" tabindex="0"
+                                    onclick="openKpiModal('In Stock')">
+                                    <div class="kpi-info">
+                                        <p class="kpi-label">Assets In Stock</p>
+                                        <h3 class="kpi-value" id="kpi-in-stock">--</h3>
+                                        <p class="kpi-sub" id="kpi-in-stock-sub" title="Assets whose status is "In Stock" — spare, not assigned">—</p>
+                                    </div>
+                                    <div class="kpi-art kpi-ill-wrap" aria-hidden="true">
+                                        <svg class="kpi-ill ill-instock" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+                                          <defs>
+                                            <linearGradient id="is-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b97f"/><stop offset="1" stop-color="#c48a4c"/></linearGradient>
+                                            <linearGradient id="is-flap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2cd9a"/><stop offset="1" stop-color="#dba86c"/></linearGradient>
+                                            <linearGradient id="is-dev" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+                                          </defs>
+                                          <ellipse class="ill-shadow" cx="48" cy="87" rx="34" ry="4" fill="#0f172a" opacity=".14"/>
+                                          <path d="M18 48 l8 -8 h44 l8 8z" fill="#8a5527"/>
+                                          <g class="ill-rise">
+                                            <rect x="30" y="26" width="36" height="28" rx="3" fill="#334155"/>
+                                            <rect x="33" y="29" width="30" height="20" rx="1.5" fill="url(#is-dev)"/>
+                                            <path d="M33 29 h12 l-8 20 h-4z" fill="#fff" opacity=".3"/>
+                                            <circle cx="48" cy="51.5" r="1" fill="#94a3b8"/>
+                                          </g>
+                                          <g class="ill-plus"><circle cx="78" cy="22" r="8" fill="#f59e0b"/><path d="M74.5 22h7M78 18.5v7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>
+                                          <path class="ill-flap-l" d="M18 48 L5 41 L11 33 L26 40 Z" fill="url(#is-flap)"/>
+                                          <path class="ill-flap-r" d="M78 48 L91 41 L85 33 L70 40 Z" fill="url(#is-flap)"/>
+                                          <path d="M18 48 h60 v34 h-60z" fill="url(#is-front)"/>
+                                          <path d="M18 48 h60 v4 h-60z" fill="#7c4a1e" opacity=".25"/>
+                                          <rect x="40" y="48" width="16" height="34" fill="#f3d6a8" opacity=".55"/>
+                                          <rect x="24" y="62" width="14" height="9" rx="1.5" fill="#fff" opacity=".9"/>
+                                          <path d="M26.5 65h9M26.5 68h6" stroke="#b45309" stroke-width="1.4" stroke-linecap="round"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="kpi-card tone-sky" id="kpi-desktops-card" role="button" tabindex="0"
+                                    onclick="openKpiModal('Desktops')">
+                                    <div class="kpi-info">
+                                        <p class="kpi-label">Total Desktops</p>
+                                        <h3 class="kpi-value" id="kpi-desktops">--</h3>
+                                        <p class="kpi-sub" id="kpi-desktops-sub" title="Assets whose device type is &quot;Desktop&quot; (SNEH and Rental)">—</p>
+                                    </div>
+                                    <div class="kpi-art kpi-ill-wrap" aria-hidden="true">
+                                        <svg class="kpi-ill ill-desktop" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+                                          <defs>
+                                            <linearGradient id="dk-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#1e293b"/></linearGradient>
+                                            <linearGradient id="dk-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
+                                            <linearGradient id="dk-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".5" stop-color="#f1f5f9"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+                                            <clipPath id="dk-clip"><rect x="11" y="23" width="46" height="30" rx="1.5"/></clipPath>
+                                          </defs>
+                                          <ellipse class="ill-shadow" cx="48" cy="86" rx="40" ry="4" fill="#0f172a" opacity=".14"/>
+                                          <rect x="64" y="26" width="24" height="56" rx="3.5" fill="url(#dk-tower)"/>
+                                          <rect x="67" y="30" width="18" height="5" rx="1" fill="#0f172a" opacity=".55"/>
+                                          <path d="M68 42h16M68 45h16M68 48h16M68 51h16" stroke="#0f172a" stroke-opacity=".45" stroke-width="1.2"/>
+                                          <circle class="ill-led" cx="76" cy="72" r="2.2" fill="#22c55e"/>
+                                          <rect x="64" y="26" width="3" height="56" fill="#fff" opacity=".12"/>
+                                          <rect x="8" y="20" width="52" height="38" rx="3" fill="#111827"/>
+                                          <g clip-path="url(#dk-clip)">
+                                            <rect class="ill-screen" x="11" y="23" width="46" height="30" fill="url(#dk-screen)"/>
+                                            <path d="M11 53 l12 -12 8 7 10 -11 16 16z" fill="#1e1b4b" opacity=".35"/>
+                                            <circle cx="47" cy="31" r="3.5" fill="#fde68a" opacity=".9"/>
+                                            <g class="ill-bars" fill="#fff" opacity=".9"><rect class="b1" x="16" y="38" width="5" height="12" rx="1"/><rect class="b2" x="23" y="33" width="5" height="17" rx="1"/><rect class="b3" x="30" y="42" width="5" height="8" rx="1"/></g>
+                                            <rect class="ill-shine" x="-20" y="10" width="10" height="60" fill="#fff" opacity=".35" transform="rotate(20 34 38)"/>
+                                          </g>
+                                          <path d="M30 58 h8 l2 10 h-12z" fill="url(#dk-metal)"/>
+                                          <rect x="21" y="67" width="26" height="4" rx="2" fill="url(#dk-metal)"/>
+                                          <rect x="10" y="76" width="46" height="6" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width=".8"/>
+                                          <path d="M14 79h38" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2.2 1.3"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="kpi-card tone-teal" role="button" tabindex="0"
+                                    onclick="openKpiModal('Software')">
+                                    <div class="kpi-info">
+                                        <p class="kpi-label">Software Licenses</p>
+                                        <h3 class="kpi-value" id="kpi-software">--</h3>
+                                        <p class="kpi-sub" id="kpi-software-sub" title="Assets whose device type is "Software"">—</p>
+                                    </div>
+                                    <div class="kpi-art kpi-ill-wrap" aria-hidden="true">
+                                        <svg class="kpi-ill ill-software" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+                                          <defs>
+                                            <linearGradient id="sw-bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+                                            <linearGradient id="sw-key" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+                                            <clipPath id="sw-clip"><rect x="20" y="53" width="44" height="4" rx="2"/></clipPath>
+                                          </defs>
+                                          <ellipse class="ill-shadow" cx="48" cy="86" rx="36" ry="4" fill="#0f172a" opacity=".14"/>
+                                          <rect x="10" y="14" width="64" height="52" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>
+                                          <path d="M10 20 a6 6 0 0 1 6 -6 h52 a6 6 0 0 1 6 6 v4 h-64z" fill="url(#sw-bar)"/>
+                                          <circle cx="17" cy="19" r="1.6" fill="#fff" opacity=".9"/><circle cx="22" cy="19" r="1.6" fill="#fff" opacity=".7"/><circle cx="27" cy="19" r="1.6" fill="#fff" opacity=".5"/>
+                                          <g class="ill-code">
+                                            <rect class="c1" x="18" y="30" width="18" height="3" rx="1.5" fill="#0d9488"/>
+                                            <rect class="c2" x="39" y="30" width="22" height="3" rx="1.5" fill="#cbd5e1"/>
+                                            <rect class="c3" x="24" y="37" width="26" height="3" rx="1.5" fill="#94a3b8"/>
+                                            <rect class="c4" x="24" y="44" width="16" height="3" rx="1.5" fill="#f59e0b" opacity=".8"/>
+                                            <rect class="c5" x="43" y="44" width="14" height="3" rx="1.5" fill="#cbd5e1"/>
+                                          </g>
+                                          <rect x="20" y="53" width="44" height="4" rx="2" fill="#e2e8f0"/>
+                                          <g clip-path="url(#sw-clip)"><rect class="ill-progress" x="20" y="53" width="44" height="4" fill="url(#sw-bar)"/></g>
+                                          <g class="ill-key">
+                                            <circle cx="68" cy="68" r="11" fill="url(#sw-key)" stroke="#92400e" stroke-opacity=".35"/>
+                                            <circle cx="68" cy="68" r="4.2" fill="#fff"/>
+                                            <path d="M77 66 h14 v5 h-3 v4 h-4 v-4 h-3 v3 h-4z" fill="url(#sw-key)" stroke="#92400e" stroke-opacity=".35"/>
+                                            <path d="M62 61 a9 9 0 0 1 9 -2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>
+                                          </g>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="kpi-card" role="button" tabindex="0" onclick="openKpiModal('Monitors')">
+                                    <div class="kpi-info">
+                                        <p class="kpi-label">Total Monitors</p>
+                                        <h3 class="kpi-value" id="kpi-monitors">--</h3>
+                                        <p class="kpi-sub" id="kpi-monitors-sub" title="Assets whose device type is "Monitor"">—</p>
+                                    </div>
+                                    <div class="kpi-art kpi-ill-wrap" aria-hidden="true">
+                                        <svg class="kpi-ill ill-monitor" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+                                          <defs>
+                                            <linearGradient id="mn-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".6" stop-color="#ec4899"/><stop offset="1" stop-color="#fb923c"/></linearGradient>
+                                            <linearGradient id="mn-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset=".5" stop-color="#f1f5f9"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+                                            <clipPath id="mn-clip"><rect x="10" y="17" width="76" height="45" rx="2"/></clipPath>
+                                          </defs>
+                                          <ellipse class="ill-shadow" cx="48" cy="86" rx="28" ry="3.5" fill="#0f172a" opacity=".14"/>
+                                          <rect x="6" y="13" width="84" height="53" rx="4.5" fill="#0f172a"/>
+                                          <g clip-path="url(#mn-clip)">
+                                            <rect x="10" y="17" width="76" height="45" fill="url(#mn-sky)"/>
+                                            <circle class="ill-sun" cx="62" cy="44" r="7" fill="#fde68a"/>
+                                            <g class="ill-cloud" fill="#fff" opacity=".85"><ellipse cx="26" cy="28" rx="7" ry="3"/><ellipse cx="30" cy="26.5" rx="4.5" ry="3"/></g>
+                                            <g class="ill-cloud c2" fill="#fff" opacity=".6"><ellipse cx="50" cy="23" rx="5" ry="2.2"/><ellipse cx="53" cy="22" rx="3" ry="2"/></g>
+                                            <path d="M10 62 l16 -16 10 8 14 -16 18 18 8 -6 10 12z" fill="#312e81" opacity=".75"/>
+                                            <path d="M10 62 l22 -10 18 6 20 -8 16 12z" fill="#1e1b4b" opacity=".85"/>
+                                            <rect class="ill-shine" x="-20" y="0" width="12" height="80" fill="#fff" opacity=".28" transform="rotate(20 48 40)"/>
+                                          </g>
+                                          <rect x="6" y="62" width="84" height="4" fill="#1f2937"/>
+                                          <circle cx="48" cy="64" r=".9" fill="#64748b"/>
+                                          <path d="M42 66 h12 l3 14 h-18z" fill="url(#mn-metal)"/>
+                                          <ellipse cx="48" cy="81" rx="17" ry="3.2" fill="url(#mn-metal)"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="kpi-card tone-purple" role="button" tabindex="0"
+                                    onclick="openKpiModal('Printers')">
+                                    <div class="kpi-info">
+                                        <p class="kpi-label">Total Printers</p>
+                                        <h3 class="kpi-value" id="kpi-printers">--</h3>
+                                        <p class="kpi-sub" id="kpi-printers-sub" title="Assets whose device type is "Printer"">—</p>
+                                    </div>
+                                    <div class="kpi-art kpi-ill-wrap" aria-hidden="true">
+                                        <svg class="kpi-ill ill-printer" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+                                          <defs>
+                                            <linearGradient id="pr-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#a3aec2"/></linearGradient>
+                                            <linearGradient id="pr-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#334155"/></linearGradient>
+                                            <clipPath id="pr-clip"><rect x="0" y="58" width="96" height="38"/></clipPath>
+                                          </defs>
+                                          <ellipse class="ill-shadow" cx="48" cy="87" rx="36" ry="4" fill="#0f172a" opacity=".14"/>
+                                          <rect x="28" y="12" width="40" height="24" rx="1.5" fill="#fff" stroke="#cbd5e1"/>
+                                          <path d="M33 18h24M33 22h30M33 26h18" stroke="#c4b5fd" stroke-width="1.6" stroke-linecap="round"/>
+                                          <path d="M18 34 h60 l4 8 h-68z" fill="url(#pr-top)"/>
+                                          <rect x="12" y="40" width="72" height="26" rx="6" fill="url(#pr-body)"/>
+                                          <rect x="12" y="40" width="72" height="3" rx="1.5" fill="#fff" opacity=".7"/>
+                                          <rect x="60" y="45" width="16" height="7" rx="1.5" fill="#1e293b"/>
+                                          <rect x="62" y="47" width="8" height="3" rx="1" fill="#a78bfa"/>
+                                          <circle class="ill-led" cx="73.5" cy="48.5" r="1.4" fill="#22c55e"/>
+                                          <path d="M18 66 h60 l6 12 h-72z" fill="#cbd5e1"/>
+                                          <path d="M12 78 h72 v2.5 a2 2 0 0 1 -2 2 h-68 a2 2 0 0 1 -2 -2z" fill="#94a3b8"/>
+                                          <rect x="24" y="56" width="48" height="3" rx="1.5" fill="#334155"/>
+                                          <g clip-path="url(#pr-clip)">
+                                            <g class="ill-paper">
+                                              <rect x="28" y="44" width="40" height="26" rx="1" fill="#fff" stroke="#e2e8f0"/>
+                                              <path d="M33 52h14M33 56h10" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+                                              <rect x="51" y="58" width="3" height="8" fill="#22c55e"/><rect x="56" y="54" width="3" height="12" fill="#3b82f6"/><rect x="61" y="61" width="3" height="5" fill="#f59e0b"/>
+                                              <path d="M33 60h14M33 64h12" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>
+                                            </g>
+                                          </g>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <!-- SNEH only: hidden on the Rental tab (networking devices are never rented) -->
+                                <div class="kpi-card tone-indigo" id="kpi-networking-card" role="button" tabindex="0"
+                                    onclick="openKpiModal('Networking')">
+                                    <div class="kpi-info">
+                                        <p class="kpi-label">Networking Devices</p>
+                                        <h3 class="kpi-value" id="kpi-networking">--</h3>
+                                        <p class="kpi-sub" id="kpi-networking-sub" title="Assets whose device type is &quot;Networking Device&quot; — SNEH only">—</p>
+                                    </div>
+                                    <div class="kpi-art kpi-ill-wrap" aria-hidden="true">
+                                        <svg class="kpi-ill ill-network" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+                                          <defs>
+                                            <linearGradient id="nw-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+                                            <linearGradient id="nw-ant" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+                                          </defs>
+                                          <ellipse class="ill-shadow" cx="48" cy="86" rx="38" ry="4" fill="#0f172a" opacity=".14"/>
+                                          <g class="ill-waves" fill="none" stroke="#6366f1" stroke-width="3.2" stroke-linecap="round">
+                                            <path class="w1" d="M41 34 a10 10 0 0 1 14 0"/>
+                                            <path class="w2" d="M35 28 a18 18 0 0 1 26 0"/>
+                                            <path class="w3" d="M29 22 a26 26 0 0 1 38 0"/>
+                                          </g>
+                                          <circle cx="48" cy="40" r="2.6" fill="#6366f1"/>
+                                          <g class="ill-packets" fill="#a5b4fc"><circle class="p1" cx="48" cy="40" r="1.6"/><circle class="p2" cx="48" cy="40" r="1.6"/><circle class="p3" cx="48" cy="40" r="1.6"/></g>
+                                          <rect x="18" y="20" width="5" height="40" rx="2.5" fill="url(#nw-ant)" transform="rotate(-12 20.5 60)"/>
+                                          <rect x="73" y="20" width="5" height="40" rx="2.5" fill="url(#nw-ant)" transform="rotate(12 75.5 60)"/>
+                                          <path d="M10 56 a6 6 0 0 1 6 -6 h64 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 h-64 a6 6 0 0 1 -6 -6z" fill="url(#nw-body)"/>
+                                          <path d="M16 51 h64" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" stroke-linecap="round"/>
+                                          <g class="ill-ports">
+                                            <circle cx="22" cy="64" r="2" fill="#22c55e"/><circle cx="30" cy="64" r="2" fill="#22c55e"/>
+                                            <circle cx="38" cy="64" r="2" fill="#22c55e"/><circle cx="46" cy="64" r="2" fill="#f59e0b"/>
+                                            <circle cx="54" cy="64" r="2" fill="#22c55e"/><circle cx="62" cy="64" r="2" fill="#22c55e"/>
+                                          </g>
+                                          <rect x="68" y="61" width="12" height="6" rx="1" fill="#0f172a" stroke="#64748b" stroke-width=".8"/>
+                                          <rect x="20" y="76" width="8" height="3" rx="1" fill="#1e293b"/><rect x="68" y="76" width="8" height="3" rx="1" fill="#1e293b"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Charts Section: live from /assets/dashboard-stats, refreshed by main.js -->
+                            <div class="charts-grid">
+                                <div class="card-panel chart-card">
+                                    <div class="card-panel-header">
+                                        <h3><i class="fa-solid fa-chart-pie"></i> Assets by Device Type</h3>
+                                        <span class="chart-meta" id="device-type-meta">—</span>
+                                    </div>
+                                    <div class="card-panel-body chart-split">
+                                        <div class="chart-container donut">
+                                            <canvas id="deviceTypeChart"></canvas>
+                                            <div class="chart-center"><strong id="device-type-total">--</strong><span>Total
+                                                    assets</span></div>
+                                        </div>
+                                        <ul class="chart-legend" id="device-type-legend"
+                                            aria-label="Device types (click to show or hide)"></ul>
+                                    </div>
+                                </div>
+                                <div class="card-panel chart-card">
+                                    <div class="card-panel-header">
+                                        <h3><i class="fa-solid fa-chart-bar"></i> Assets by Status</h3>
+                                        <span class="chart-meta" id="status-meta">—</span>
+                                    </div>
+                                    <div class="card-panel-body">
+                                        <div class="chart-container">
+                                            <canvas id="statusChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Advanced Analytics Charts -->
+                            <div class="charts-grid wide-left advanced-charts-grid">
+                                <div class="card-panel chart-card">
+                                    <div class="card-panel-header">
+                                        <h3><i class="fa-solid fa-chart-line"></i> Asset Lifecycle Trend</h3>
+                                        <span class="live-badge" id="dashboard-live"><i></i><span
+                                                id="dashboard-updated">Live</span></span>
+                                    </div>
+                                    <div class="card-panel-body">
+                                        <div class="trend-stats" id="trend-stats"></div>
+                                        <div class="chart-container tall">
+                                            <canvas id="trendChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="chart-stack">
+                                    <div class="card-panel chart-card">
+                                        <div class="card-panel-header">
+                                            <h3><i class="fa-solid fa-gauge-high"></i> Stock Utilization</h3>
+                                            <span class="chart-meta" id="utilization-meta">—</span>
+                                        </div>
+                                        <div class="card-panel-body">
+                                            <div class="chart-container gauge">
+                                                <canvas id="utilizationChart"></canvas>
+                                                <div class="gauge-center"><strong id="utilization-pct">--%</strong><span>in
+                                                        use</span></div>
+                                            </div>
+                                            <ul class="gauge-legend" id="utilization-legend"></ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recent Activities -->
+                            <div class="card-panel recent-activities">
+                                <div class="card-panel-header">
+                                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Activities</h3>
+                                </div>
+                                <div class="card-panel-body flush">
+                                    <div class="table-responsive">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Asset Tag</th>
+                                                    <th>Device Type</th>
+                                                    <th>Status</th>
+                                                    <th>Last Updated</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="recent-activities-body">
+                                                <tr>
+                                                    <td colspan="4" class="text-center">Loading data...</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ====== ASSETS VIEW ====== -->
+                    <div id="view-assets" class="page-view" style="display:none;">
+                        <div class="dashboard">
+                            <div class="dashboard-header">
+                                <h1><i class="fa-solid fa-laptop"></i> Add New Asset</h1>
+                            </div>
+
+                            <div class="card-panel">
+                                <div class="card-panel-body">
+                                    <form id="asset-form">
+
+                                        <!-- Basic Information -->
+                                        <div class="form-section">
+                                            <h3><i class="fa-solid fa-circle-info"></i> Basic Information</h3>
+                                            <div class="form-grid">
+                                                <div class="form-group">
+                                                    <label>Asset Tag Number *</label>
+                                                    <input type="text" id="assetTagNumber" required
+                                                        placeholder="TAG-101">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label id="serialNumberLabel">Serial Number *</label>
+                                                    <input type="text" id="serialNumber" required placeholder="">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Device Type *</label>
+                                                    <select id="deviceType" required>
+                                                        <option value="Laptop">Laptop</option>
+                                                        <option value="Desktop">Desktop</option>
+                                                        <option value="Server">Server</option>
+                                                        <option value="Printer">Printer</option>
+                                                        <option value="Monitor">Monitor</option>
+                                                        <option value="Software">Software</option>
+                                                        <option value="Networking Device">Networking Device</option>
+                                                    </select>
+                                                    <small class="field-hint" id="deviceTypeRentalHint" hidden>Networking Device is SNEH only — not available for Rental</small>
+                                                </div>
+                                                <!-- Plant: where the asset is kept (same list as utils/assetQuery.js PLANTS) -->
+                                                <div class="form-group">
+                                                    <label for="plant">Plant *</label>
+                                                    <select id="plant" required>
+                                                        <option value="">Select Plant</option>
+                                                        <option value="Markal - Udrain">Markal - Udrain</option>
+                                                        <option value="Pipe Plant">Pipe Plant</option>
+                                                        <option value="Bhawdi">Bhawdi</option>
+                                                        <option value="Nere">Nere</option>
+                                                        <option value="Head Office">Head Office</option>
+                                                        <option value="Salumbre">Salumbre</option>
+                                                        <option value="Admixture">Admixture</option>
+                                                        <option value="DMM">DMM</option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group" id="softwareCategoryGroup" style="display:none;">
+                                                    <label>Software Category</label>
+                                                    <input type="text" id="softwareCategory"
+                                                        placeholder="Enter Software Category manually (e.g. Operating System, Design)">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label id="makeModelLabel">Make & Model</label>
+                                                    <input type="text" id="make" placeholder="e.g. Dell Latitude 5430">
+                                                </div>
+                                                <div class="form-group" style="display:none;">
+                                                    <label>Model</label>
+                                                    <input type="text" id="model" placeholder="Latitude 5430">
+                                                </div>
+                                                <!-- Rental only: shown while Ownership is Rental (the Rental tab starts
+                                                     the form as Rental). main.js syncAddAssetRentalField() -->
+                                                <div class="form-group rent-field" id="rentalChargesGroup" hidden>
+                                                    <label for="rentalCharges">Rental Charges (₹)</label>
+                                                    <div class="rent-input-wrap">
+                                                        <span class="rent-prefix" aria-hidden="true">₹</span>
+                                                        <input type="text" id="rentalCharges" inputmode="decimal"
+                                                            autocomplete="off" placeholder="Enter price, e.g. 1500">
+                                                    </div>
+                                                    <small class="field-hint">Rent amount for this asset, typed manually</small>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Configuration Details -->
+                                        <div class="form-section" id="config-details-section">
+                                            <h3><i class="fa-solid fa-microchip"></i> Configuration Details</h3>
+                                            <div class="form-grid">
+                                                <div class="form-group"><label>Processor</label>
+                                                    <select id="processor">
+                                                        <option value="">Select Processor</option>
+                                                        <option value="Intel Core i3">Intel Core i3</option>
+                                                        <option value="Intel Core i5">Intel Core i5</option>
+                                                        <option value="Intel Core i7">Intel Core i7</option>
+                                                        <option value="Intel Core i9">Intel Core i9</option>
+                                                        <option value="AMD Ryzen 3">AMD Ryzen 3</option>
+                                                        <option value="AMD Ryzen 5">AMD Ryzen 5</option>
+                                                        <option value="AMD Ryzen 7">AMD Ryzen 7</option>
+                                                        <option value="AMD Ryzen 9">AMD Ryzen 9</option>
+                                                        <option value="Apple M1">Apple M1</option>
+                                                        <option value="Apple M2">Apple M2</option>
+                                                        <option value="Apple M3">Apple M3</option>
+                                                        <option value="Other">Other</option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group"><label>Generation</label>
+                                                    <select id="generation">
+                                                        <option value="">Select Generation</option>
+                                                        <option value="8th Gen">8th Gen</option>
+                                                        <option value="9th Gen">9th Gen</option>
+                                                        <option value="10th Gen">10th Gen</option>
+                                                        <option value="11th Gen">11th Gen</option>
+                                                        <option value="12th Gen">12th Gen</option>
+                                                        <option value="13th Gen">13th Gen</option>
+                                                        <option value="14th Gen">14th Gen</option>
+                                                        <option value="Apple Silicon">Apple Silicon</option>
+                                                        <option value="N/A">N/A</option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group"><label>RAM</label>
+                                                    <select id="ram">
+                                                        <option value="">Select RAM</option>
+                                                        <option value="4 GB">4 GB</option>
+                                                        <option value="8 GB">8 GB</option>
+                                                        <option value="12 GB">12 GB</option>
+                                                        <option value="16 GB">16 GB</option>
+                                                        <option value="24 GB">24 GB</option>
+                                                        <option value="32 GB">32 GB</option>
+                                                        <option value="64 GB">64 GB</option>
+                                                        <option value="128 GB">128 GB</option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group"><label>Storage</label>
+                                                    <select id="storage">
+                                                        <option value="">Select Storage</option>
+                                                        <option value="128 GB SSD">128 GB SSD</option>
+                                                        <option value="256 GB SSD">256 GB SSD</option>
+                                                        <option value="512 GB SSD">512 GB SSD</option>
+                                                        <option value="1 TB SSD">1 TB SSD</option>
+                                                        <option value="2 TB SSD">2 TB SSD</option>
+                                                        <option value="500 GB HDD">500 GB HDD</option>
+                                                        <option value="1 TB HDD">1 TB HDD</option>
+                                                        <option value="2 TB HDD">2 TB HDD</option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group"><label>Operating System</label>
+                                                    <select id="os">
+                                                        <option value="">Select OS</option>
+                                                        <option value="Windows 10 Pro">Windows 10 Pro</option>
+                                                        <option value="Windows 10 Home">Windows 10 Home</option>
+                                                        <option value="Windows 11 Pro">Windows 11 Pro</option>
+                                                        <option value="Windows 11 Home">Windows 11 Home</option>
+                                                        <option value="macOS Sonoma">macOS Sonoma</option>
+                                                        <option value="macOS Ventura">macOS Ventura</option>
+                                                        <option value="macOS Monterey">macOS Monterey</option>
+                                                        <option value="Ubuntu Linux">Ubuntu Linux</option>
+                                                        <option value="CentOS">CentOS</option>
+                                                        <option value="Chrome OS">Chrome OS</option>
+                                                        <option value="Windows Server 2019">Windows Server 2019</option>
+                                                        <option value="Windows Server 2022">Windows Server 2022</option>
+                                                        <option value="None">None</option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group" style="display:none;"><label>MAC Address</label><input
+                                                        type="text" id="macAddress" placeholder="AA:BB:CC:DD:EE:FF"></div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Purchase & Warranty -->
+                                        <div class="form-section">
+                                            <h3><i class="fa-solid fa-receipt"></i> Purchase &amp; Warranty</h3>
+                                            <div class="form-grid">
+                                                <div class="form-group">
+                                                    <label>Ownership</label>
+                                                    <select id="ownership">
+                                                        <option value="SNEH">SNEH</option>
+                                                        <option value="Rental">Rental</option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group"><label>Manager Name</label><input type="text"
+                                                        id="vendorName" placeholder="Reporting Manager (e.g. Rajesh Patil)"></div>
+                                                <div class="form-group"><label for="purchaseDate" id="purchaseDateLabel">Purchase Date</label><input type="date"
+                                                        id="purchaseDate"></div>
+                                                <div class="form-group">
+                                                    <label for="warrantyEndDate" id="warrantyEndDateLabel">Warranty End Date</label>
+                                                    <input type="date" id="warrantyEndDate">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Employee Name</label>
+                                                    <input type="text" id="assignedToName"
+                                                        placeholder="Employee Name (e.g. Shivani)">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Employee ID</label>
+                                                    <input type="text" id="employeeId" placeholder="Emp ID (e.g. 101)">
+                                                </div>
+                                                <div class="form-group" style="display:none;">
+                                                    <label>Assigned By</label>
+                                                    <input type="text" id="assignedBy"
+                                                        placeholder="Admin Name (e.g. Hitesh)">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Status *</label>
+                                                    <select id="status" required>
+                                                        <option value="In Stock">In Stock</option>
+                                                        <option value="In Use">In Use</option>
+                                                        <option value="Under Repair">Under Repair</option>
+                                                        <option value="Damaged">Damaged</option>
+                                                        <option value="Lost">Lost</option>
+                                                        <option value="Returned">Returned</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="btn-group">
+                                            <button type="reset" class="secondary-btn"><i
+                                                    class="fa-solid fa-rotate-right"></i> Reset</button>
+                                            <button type="submit" id="save-asset-btn" class="primary-btn"><i
+                                                    class="fa-solid fa-floppy-disk"></i> Save Asset</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ====== WARRANTY VIEW ====== -->
+                    <div id="view-warranty" class="page-view" style="display:none;">
+                        <div class="dashboard">
+                            <div class="dashboard-header">
+                                <h1><i class="fa-solid fa-shield-halved"></i> <span id="warranty-page-title">Warranty &amp; AMC Management</span></h1>
+                            </div>
+
+                            <!-- KPI Cards -->
+                            <div class="kpi-grid">
+                                <div class="kpi-card static tone-amber">
+                                    <div class="kpi-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                                    <div class="kpi-info">
+                                        <p class="kpi-label" id="kpi-expiring-label">Expiring in 30 Days</p>
+                                        <h3 class="kpi-value" id="kpi-expiring">--</h3>
+                                    </div>
+                                    <i class="kpi-art fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                                </div>
+                                <div class="kpi-card static tone-purple">
+                                    <div class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                                    <div class="kpi-info">
+                                        <p class="kpi-label" id="kpi-expired-label">Warranty Expired</p>
+                                        <h3 class="kpi-value" id="kpi-expired">--</h3>
+                                    </div>
+                                    <i class="kpi-art fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                </div>
+                                <div class="kpi-card static tone-green">
+                                    <div class="kpi-icon"><i class="fa-solid fa-shield"></i></div>
+                                    <div class="kpi-info">
+                                        <p class="kpi-label" id="kpi-valid-label">Under Active Warranty</p>
+                                        <h3 class="kpi-value" id="kpi-valid">--</h3>
+                                    </div>
+                                    <i class="kpi-art fa-solid fa-shield-halved" aria-hidden="true"></i>
+                                </div>
+                                <div class="kpi-card static tone-teal">
+                                    <div class="kpi-icon"><i class="fa-solid fa-file-contract"></i></div>
+                                    <div class="kpi-info">
+                                        <p class="kpi-label">Total Tracked Assets</p>
+                                        <h3 class="kpi-value" id="kpi-total-tracked">--</h3>
+                                    </div>
+                                    <i class="kpi-art fa-solid fa-file-contract" aria-hidden="true"></i>
+                                </div>
+                            </div>
+
+                            <!-- Warranty Table -->
+                            <div class="card-panel">
+                                <div class="card-panel-header">
+                                    <h3><i class="fa-solid fa-list-check"></i> <span id="warranty-tracker-title">Asset Warranty Tracker</span></h3>
+                                    <div class="filter-bar">
+                                        <button class="filter-btn active" id="filter-all"
+                                            onclick="applyFilter('all')">All</button>
+                                        <button class="filter-btn" id="filter-expiring"
+                                            onclick="applyFilter('expiring')">Expiring Soon</button>
+                                        <button class="filter-btn" id="filter-expired"
+                                            onclick="applyFilter('expired')">Expired</button>
+                                        <button class="filter-btn" id="filter-valid"
+                                            onclick="applyFilter('valid')">Active</button>
+                                    </div>
+                                </div>
+                                <div class="card-panel-body flush">
+                                    <div class="table-responsive">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Asset Tag</th>
+                                                    <th>Device / Make</th>
+                                                    <th id="warranty-date-th">Warranty End Date</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="warranty-table-body">
+                                                <tr>
+                                                    <td colspan="4" class="text-center">
+                                                        <i class="fa-solid fa-spinner fa-spin"
+                                                            style="color:var(--brand);"></i>
+                                                        <p style="margin-top:8px; color:var(--ink-soft);">Loading
+                                                            warranty data...</p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ====== REPORTS VIEW ====== -->
+                    <div id="view-reports" class="page-view" style="display:none;">
+                        <div class="dashboard">
+                            <div class="dashboard-header">
+                                <h1><i class="fa-solid fa-file-invoice"></i> System Reports &amp; Exports</h1>
+                            </div>
+
+                            <div class="card-panel">
+                                <div class="card-panel-header">
+                                    <h3><i class="fa-solid fa-table-list"></i> Live Asset Inventory</h3>
+                                    <div class="page-header-actions">
+                                        <input type="file" id="import-file-input" accept=".xlsx,.xls,.csv"
+                                            style="display:none;" onchange="importExcelFile(this)">
+                                        <button class="primary-btn btn-success" id="import-excel-btn"
+                                            onclick="document.getElementById('import-file-input').click()">
+                                            <i class="fa-solid fa-file-import"></i> Import Excel
+                                        </button>
+                                        <button class="primary-btn" onclick="exportReportsToExcel()">
+                                            <i class="fa-solid fa-file-excel"></i> Export Excel
+                                        </button>
+                                        <button class="secondary-btn" onclick="exportReportsToPDF()">
+                                            <i class="fa-solid fa-file-pdf" style="color: var(--red);"></i> Export PDF
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="reports-filters" class="filter-toolbar inventory-toolbar">
+                                    <!-- Rental tab only: type a price to shortlist the assets rented at that price -->
+                                    <div class="rent-input-wrap rent-filter" id="reports-filter-rent-wrap" hidden>
+                                        <span class="rent-prefix" aria-hidden="true">₹</span>
+                                        <input type="text" id="reports-filter-rent" class="form-control" inputmode="decimal"
+                                            autocomplete="off" placeholder="Rental Charges — enter price"
+                                            aria-label="Shortlist by Rental Charges"
+                                            title="Type a price (e.g. 1500) to show only the assets with that Rental Charge. Esc clears.">
+                                    </div>
+                                    <!-- Instant search (main.js renderReports); "/" focuses, Esc clears -->
+                                    <div class="inventory-search" role="search">
+                                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                        <input type="search" id="reports-search" autocomplete="off" spellcheck="false"
+                                            placeholder="Search tag, serial, user, employee ID, make, model, plant… (try plant:bhawdi)"
+                                            aria-label="Search assets" aria-describedby="reports-count">
+                                        <button type="button" id="reports-search-clear" class="inventory-search-clear"
+                                            aria-label="Clear search" hidden><i class="fa-solid fa-xmark"></i></button>
+                                        <kbd class="kbd-chip" aria-hidden="true">/</kbd>
+                                    </div>
+                                    <div class="filter-toolbar-label">
+                                        <i class="fa-solid fa-filter"></i> Filters:
+                                    </div>
+                                    <select id="reports-filter-day" class="form-control">
+                                        <option value="">Day</option>
+                                        <script>
+                                            for (let i = 1; i <= 31; i++) {
+                                                document.write('<option value="' + i + '">' + i + '</option>');
+                                            }
+                                        </script>
+                                    </select>
+                                    <select id="reports-filter-month" class="form-control">
+                                        <option value="">Month</option>
+                                        <option value="0">Jan</option>
+                                        <option value="1">Feb</option>
+                                        <option value="2">Mar</option>
+                                        <option value="3">Apr</option>
+                                        <option value="4">May</option>
+                                        <option value="5">Jun</option>
+                                        <option value="6">Jul</option>
+                                        <option value="7">Aug</option>
+                                        <option value="8">Sep</option>
+                                        <option value="9">Oct</option>
+                                        <option value="10">Nov</option>
+                                        <option value="11">Dec</option>
+                                    </select>
+                                    <!-- Years 2026–2100 filled by main.js fillYearSelects(); device type and status built from live data -->
+                                    <select id="reports-filter-year" class="form-control" title="Year" data-year-range>
+                                        <option value="">Year</option>
+                                    </select>
+                                    <select id="reports-filter-device" class="form-control" style="min-width: 150px;"
+                                        title="Device type">
+                                        <option value="">All device types</option>
+                                    </select>
+                                    <select id="reports-filter-status" class="form-control" title="Status">
+                                        <option value="">All statuses</option>
+                                    </select>
+                                    <!-- Plants with live counts (main.js plantFilterOptions) -->
+                                    <select id="reports-filter-plant" class="form-control" title="Plant" style="min-width: 150px;">
+                                        <option value="">All plants</option>
+                                    </select>
+                                    <div class="toolbar-actions">
+                                        <span class="inventory-count" id="reports-count" aria-live="polite">Loading…</span>
+                                        <button type="button" id="reports-reset" onclick="clearReportsFilters()"
+                                            class="secondary-btn btn-sm">
+                                            <i class="fa-solid fa-rotate-left"></i> Reset
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="card-panel-body flush">
+                                    <div class="table-responsive">
+                                        <table class="data-table" id="reports-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Asset Tag</th>
+                                                    <th>Serial/Key</th>
+                                                    <th>Device Type</th>
+                                                    <th>Plant</th>
+                                                    <th>Make & Model</th>
+                                                    <th style="display:none;">Software</th>
+                                                    <th>Assign Date</th>
+                                                    <th id="reports-valid-th">Valid Date</th>
+                                                    <th>Remark</th>
+                                                    <th>Status</th>
+                                                    <th>Employee Name</th>
+                                                    <th>Employee ID</th>
+                                                    <th>Manager Name</th>
+                                                    <th class="rent-col" id="reports-rent-th" hidden>Rental Charges (₹)</th>
+                                                    <th class="actions-col">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="reports-table-body">
+                                                <tr>
+                                                    <td colspan="14" class="text-center">
+                                                        <i class="fa-solid fa-spinner fa-spin"
+                                                            style="color:var(--brand);"></i>
+                                                        <p style="margin-top:8px; color:var(--ink-soft);">Loading
+                                                            data...</p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ====== SETTINGS VIEW ====== -->
+                    <div id="view-settings" class="page-view" style="display:none;">
+                        <div class="dashboard">
+                            <div class="dashboard-header">
+                                <h1><i class="fa-solid fa-gear"></i> Users &amp; Access Control</h1>
+                                <div class="page-header-actions">
+                                    <!-- Every user: phone, employee ID -->
+                                    <button class="secondary-btn" id="my-profile-btn" onclick="openProfileModal()"><i
+                                            class="fa-solid fa-id-card"></i> My Profile</button>
+                                    <button class="primary-btn" id="add-login-btn" onclick="openUserManagementModal()"><i
+                                            class="fa-solid fa-user-plus"></i> Add Login Access</button>
+                                </div>
+                            </div>
+
+                            <!-- Tabs: Access Control for everyone; Login History + Work History for the Super Admin
+                                 (main.js setupSettingsTabs, server routes/audit.js) -->
+                            <div class="st-tabs" id="settings-tabs" role="tablist" aria-label="Settings sections">
+                                <button type="button" class="st-tab is-active" role="tab" data-tab="access" aria-selected="true">
+                                    <i class="fa-solid fa-user-shield"></i> Access Control</button>
+                                <button type="button" class="st-tab" role="tab" data-tab="logins" aria-selected="false" data-super hidden>
+                                    <i class="fa-solid fa-right-to-bracket"></i> Login History
+                                    <span class="st-badge" id="st-online-badge" title="Users online right now"><span class="live-dot"></span><b>0</b> online</span></button>
+                                <button type="button" class="st-tab" role="tab" data-tab="work" aria-selected="false" data-super hidden>
+                                    <i class="fa-solid fa-clock-rotate-left"></i> Work History</button>
+                            </div>
+
+                            <div class="st-pane" data-pane="access">
+                            <div class="card-panel">
+                                <div class="card-panel-header">
+                                    <h3><i class="fa-solid fa-user-lock"></i> Role-Based Access Control (RBAC)</h3>
+                                </div>
+                                <div class="card-panel-body">
+                                    <p class="panel-desc">Select the permissions for each user role in the system.</p>
+                                </div>
+                                <div class="card-panel-body flush">
+                                    <div class="table-container">
+                                        <table class="data-table" id="roles-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Role Name</th>
+                                                    <th>Permissions</th>
+                                                    <th>Total Users</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="roles-body">
+                                                <!-- Populated dynamically -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Login Users (Super Admin only): set a temporary password; the user must
+                                 choose a new one in a pop-up at the next sign-in (main.js openTempPassword) -->
+                            <div class="card-panel" id="login-users-card" hidden>
+                                <div class="card-panel-header">
+                                    <h3><i class="fa-solid fa-key"></i> Login Users &amp; Passwords</h3>
+                                </div>
+                                <div class="card-panel-body">
+                                    <p class="panel-desc">Forgot password? Set a <strong>temporary password</strong> and give it to the user.
+                                        When they sign in with it, a pop-up asks for a <strong>new password</strong> and <strong>confirm password</strong> before the app opens.</p>
+                                </div>
+                                <div class="card-panel-body flush">
+                                    <div class="table-container">
+                                        <table class="data-table" id="login-users-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Username</th>
+                                                    <th>Role</th>
+                                                    <th>Status</th>
+                                                    <th>Password</th>
+                                                    <th class="actions-col">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="login-users-body">
+                                                <tr><td colspan="5" class="inventory-empty">Loading…</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            </div><!-- /access pane -->
+
+                            <!-- ===== LOGIN HISTORY (Super Admin) ===== -->
+                            <div class="st-pane" data-pane="logins" hidden>
+                                <div class="lh-stats">
+                                    <div class="lh-stat is-online"><span class="lh-ico"><i class="fa-solid fa-signal"></i></span>
+                                        <div><div class="lh-num" id="lh-stat-online">–</div><div class="lh-lbl">Online now</div></div></div>
+                                    <div class="lh-stat is-signin"><span class="lh-ico"><i class="fa-solid fa-right-to-bracket"></i></span>
+                                        <div><div class="lh-num" id="lh-stat-signins">–</div><div class="lh-lbl">Sign-ins today</div></div></div>
+                                    <div class="lh-stat is-users"><span class="lh-ico"><i class="fa-solid fa-users"></i></span>
+                                        <div><div class="lh-num" id="lh-stat-users">–</div><div class="lh-lbl">Users signed in today</div></div></div>
+                                    <div class="lh-stat is-failed"><span class="lh-ico"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                                        <div><div class="lh-num" id="lh-stat-failed">–</div><div class="lh-lbl">Failed attempts today</div></div></div>
+                                </div>
+
+                                <div class="card-panel">
+                                    <div class="card-panel-header lh-head">
+                                        <div>
+                                            <h3><i class="fa-solid fa-shield-halved"></i> Login &amp; Logout Audit</h3>
+                                            <p class="lh-sub"><span class="live-dot"></span> Live — a user is <strong>Online</strong> while an open tab checks in every minute. Refreshes every 30 s.</p>
+                                        </div>
+                                        <div class="lh-head-actions">
+                                            <span class="lh-updated" id="lh-updated">—</span>
+                                            <button type="button" class="secondary-btn btn-sm" id="lh-refresh"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                                            <button type="button" class="primary-btn btn-sm" id="lh-export"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                                        </div>
+                                    </div>
+                                    <div class="filter-toolbar inventory-toolbar">
+                                        <div class="inventory-search" role="search">
+                                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                            <input type="search" id="lh-q" autocomplete="off" spellcheck="false"
+                                                placeholder="Search user, IP, device, page…" aria-label="Search login history">
+                                        </div>
+                                        <select id="lh-user" class="form-control" title="User"><option value="">All users</option></select>
+                                        <select id="lh-status" class="form-control" title="Status">
+                                            <option value="">All statuses</option>
+                                            <option value="online">Online</option>
+                                            <option value="idle">Signed in · tab not active</option>
+                                            <option value="closed">Closed without logout</option>
+                                            <option value="logged_out">Logged out</option>
+                                            <option value="ended">Signed out by admin / password</option>
+                                            <option value="expired">Session expired</option>
+                                            <option value="failed">Failed sign-in</option>
+                                        </select>
+                                        <label class="lh-date">From <input type="date" id="lh-from" class="form-control"></label>
+                                        <label class="lh-date">To <input type="date" id="lh-to" class="form-control"></label>
+                                        <div class="toolbar-actions">
+                                            <span class="inventory-count" id="lh-count" aria-live="polite"></span>
+                                            <button type="button" class="secondary-btn btn-sm" id="lh-clear"><i class="fa-solid fa-rotate-left"></i> Clear</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-panel-body flush">
+                                        <div class="table-responsive">
+                                            <table class="data-table lh-table" id="lh-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>User</th>
+                                                        <th>Status</th>
+                                                        <th>Login</th>
+                                                        <th>Logout / Last seen</th>
+                                                        <th>Duration</th>
+                                                        <th>Device &amp; IP</th>
+                                                        <th>Details</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="lh-body"><tr><td colspan="7" class="inventory-empty">Loading…</td></tr></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ===== WORK HISTORY (Super Admin) ===== -->
+                            <div class="st-pane" data-pane="work" hidden>
+                                <div class="card-panel">
+                                    <div class="card-panel-header lh-head">
+                                        <div>
+                                            <h3><i class="fa-solid fa-clock-rotate-left"></i> Work History</h3>
+                                            <p class="lh-sub">Who added, edited, deleted, imported or exported assets, and every login / access change — with what changed.</p>
+                                        </div>
+                                        <div class="lh-head-actions">
+                                            <span class="lh-updated" id="wh-updated">—</span>
+                                            <button type="button" class="secondary-btn btn-sm" id="wh-refresh"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                                            <button type="button" class="primary-btn btn-sm" id="wh-export"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                                        </div>
+                                    </div>
+                                    <div class="filter-toolbar inventory-toolbar">
+                                        <div class="inventory-search" role="search">
+                                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                            <input type="search" id="wh-q" autocomplete="off" spellcheck="false"
+                                                placeholder="Search asset tag, user, change…" aria-label="Search work history">
+                                        </div>
+                                        <select id="wh-user" class="form-control" title="Done by"><option value="">All users</option></select>
+                                        <select id="wh-action" class="form-control" title="Action">
+                                            <option value="">All actions</option>
+                                            <optgroup label="Assets">
+                                                <option value="asset.*">All asset work</option>
+                                                <option value="asset.create">Added</option>
+                                                <option value="asset.update">Edited</option>
+                                                <option value="asset.delete">Deleted</option>
+                                                <option value="asset.import">Excel import</option>
+                                                <option value="asset.export">Export</option>
+                                            </optgroup>
+                                            <optgroup label="Logins &amp; access">
+                                                <option value="user.*">All login / user changes</option>
+                                                <option value="user.create">Login created</option>
+                                                <option value="user.temp_password">Temporary password</option>
+                                                <option value="user.password_set">Password set</option>
+                                                <option value="user.access">Custom access</option>
+                                                <option value="user.block">Blocked</option>
+                                                <option value="user.unblock">Unblocked</option>
+                                                <option value="user.delete">Login removed</option>
+                                                <option value="role.update">Role permissions</option>
+                                            </optgroup>
+                                        </select>
+                                        <label class="lh-date">From <input type="date" id="wh-from" class="form-control"></label>
+                                        <label class="lh-date">To <input type="date" id="wh-to" class="form-control"></label>
+                                        <div class="toolbar-actions">
+                                            <span class="inventory-count" id="wh-count" aria-live="polite"></span>
+                                            <button type="button" class="secondary-btn btn-sm" id="wh-clear"><i class="fa-solid fa-rotate-left"></i> Clear</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-panel-body flush">
+                                        <div class="table-responsive">
+                                            <table class="data-table lh-table" id="wh-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Time</th>
+                                                        <th>Done by</th>
+                                                        <th>Action</th>
+                                                        <th>Item</th>
+                                                        <th>Details</th>
+                                                        <th>IP</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="wh-body"><tr><td colspan="6" class="inventory-empty">Loading…</td></tr></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ====== BODY-LEVEL MODALS (scaled with --app-zoom) ====== -->
+
+    <!-- User Management Modal -->
+    <div id="user-management-modal" class="modal">
+        <div class="modal-content size-sm">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-user-shield"></i> User Management</h2>
+                <span class="close" onclick="closeUserManagementModal()">&times;</span>
+            </div>
+            <form id="internal-register-form">
+                <div class="modal-body">
+                    <p class="panel-desc">Only Super Admins can register new users.</p>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user"></i> Username</label>
+                        <input type="text" id="int-reg-username" required placeholder="Enter username"
+                            autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32"
+                            title="3–32 characters: letters, numbers, dot, dash or underscore. Saved in lowercase.">
+                        <small class="field-hint">3–32 characters: letters, numbers, . _ - (saved in lowercase)</small>
+                    </div>
+                    <div class="form-group stacked">
+                        <label><i class="fa-solid fa-users-gear"></i> Role</label>
+                        <select id="int-reg-role" required>
+                            <option value="" disabled selected>Select user role</option>
+                            <option value="Super Admin">Super Admin</option>
+                            <option value="Employee">Employee</option>
+                        </select>
+                    </div>
+                    <div class="form-group stacked">
+                        <label><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="int-reg-password" required placeholder="Create a password"
+                            autocomplete="new-password" minlength="6">
+                        <small class="field-hint">At least 6 characters. This is a first-time password: the user must set their own at the first sign-in (within 7 days).</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-btn" onclick="closeUserManagementModal()">Cancel</button>
+                    <button type="submit" id="int-reg-submit" class="primary-btn">
+                        <i class="fa-solid fa-check"></i> Create User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content size-md">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <h2><i class="fa-solid fa-user-shield"></i> My Profile</h2>
+                    <p>Update your personal details and employee information.</p>
+                </div>
+                <span class="close" onclick="closeProfileModal()">&times;</span>
+            </div>
+
+            <form id="profile-form" onsubmit="submitProfileForm(event)">
+                <div class="modal-body">
+                    <div class="form-grid two-col">
+                        <div class="form-group">
+                            <label>Username *</label>
+                            <input type="text" id="prof-username" required readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-phone"></i> Phone Number</label>
+                            <input type="text" id="prof-phone" placeholder="+1 (555) 000-0000">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-briefcase"></i> Employee ID</label>
+                            <input type="text" id="prof-empId" placeholder="EMP-001">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="secondary-btn" onclick="closeProfileModal()">Cancel</button>
+                    <button type="submit" class="primary-btn"><i class="fa-solid fa-cloud-arrow-up"></i> Save
+                        Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app-shell.js?v=27"></script>
+    <script src="main.js?v=56"></script>
+
+    <!-- KPI Click Modal -->
+    <div id="kpi-modal" class="modal">
+        <div class="modal-content size-full">
+            <div class="modal-header">
+                <h2 id="kpi-modal-title">
+                    Assets
+                </h2>
+                <span class="close" onclick="closeKpiModal()">&times;</span>
+            </div>
+
+            <div id="kpi-filters" class="filter-toolbar">
+                <!-- Rental tab only: type a price to shortlist the assets rented at that price -->
+                <div class="rent-input-wrap rent-filter" id="kpi-filter-rent-wrap" hidden>
+                    <span class="rent-prefix" aria-hidden="true">₹</span>
+                    <input type="text" id="kpi-filter-rent" class="form-control" inputmode="decimal" autocomplete="off"
+                        placeholder="Rental Charges — enter price" aria-label="Shortlist by Rental Charges"
+                        title="Type a price (e.g. 1500) to show only the assets with that Rental Charge. Esc clears.">
+                </div>
+                <div class="filter-toolbar-label"><i class="fa-solid fa-filter"></i> Filters:</div>
+                <select id="kpi-filter-day" class="form-control">
+                    <option value="">Day</option>
+                    <script>
+                        for (let i = 1; i <= 31; i++) {
+                            document.write('<option value="' + i + '">' + i + '</option>');
+                        }
+                    </script>
+                </select>
+                <select id="kpi-filter-month" class="form-control">
+                    <option value="">Month</option>
+                    <option value="0">Jan</option>
+                    <option value="1">Feb</option>
+                    <option value="2">Mar</option>
+                    <option value="3">Apr</option>
+                    <option value="4">May</option>
+                    <option value="5">Jun</option>
+                    <option value="6">Jul</option>
+                    <option value="7">Aug</option>
+                    <option value="8">Sep</option>
+                    <option value="9">Oct</option>
+                    <option value="10">Nov</option>
+                    <option value="11">Dec</option>
+                </select>
+                <!-- Years 2026–2100 filled by main.js fillYearSelects() -->
+                <select id="kpi-filter-year" class="form-control" data-year-range>
+                    <option value="">Year</option>
+                </select>
+                <!-- Device types are built from the card's live data (main.js openKpiModal) -->
+                <select id="kpi-filter-device" class="form-control" title="Device type">
+                    <option value="">All Device Types</option>
+                </select>
+                <!-- Plants with this card's live counts (main.js plantFilterOptions) -->
+                <select id="kpi-filter-plant" class="form-control" title="Plant">
+                    <option value="">All Plants</option>
+                </select>
+                <input type="search" id="kpi-filter-search" class="form-control" autocomplete="off" spellcheck="false"
+                    placeholder="Search tag, serial, name, emp ID, plant…" style="min-width: 220px;">
+                <div class="toolbar-actions">
+                    <span class="inventory-count" id="kpi-count" aria-live="polite"></span>
+                    <button onclick="applyKpiFilters()" class="primary-btn btn-sm"><i
+                            class="fa-solid fa-magnifying-glass"></i> Search</button>
+                    <button onclick="clearKpiFilters()" class="secondary-btn btn-sm"><i
+                            class="fa-solid fa-rotate-left"></i> Reset</button>
+                    <button onclick="exportKpiData()" class="primary-btn btn-sm btn-success"><i
+                            class="fa-solid fa-file-excel"></i> Export Excel</button>
+                </div>
+            </div>
+
+            <div class="modal-body flush">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead id="kpi-modal-thead">
+                            <tr>
+                                <th>Asset Tag</th>
+                                <th>Serial/Key</th>
+                                <th>Device Type</th>
+                                <th>Plant</th>
+                                <th>Make & Model</th>
+                                <th style="display:none;">Software</th>
+                                <th>Assign Date</th>
+                                <th>Valid Date</th>
+                                <th>Remark</th>
+                                <th>Status</th>
+                                <th>Employee Name</th>
+                                <th>Employee ID</th>
+                                <th style="text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kpi-modal-body">
+                            <!-- Data populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Asset Modal -->
+    <div id="edit-asset-modal" class="modal aurora-modal">
+        <div class="modal-content size-form">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-pen-to-square"></i> Edit Asset</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+
+            <form id="edit-asset-form" onsubmit="submitEditForm(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="edit-asset-id">
+                    <!-- Same fields, same order as the Excel report / import template -->
+                    <div class="form-grid three-col">
+                        <div class="form-group">
+                            <label>Asset Tag *</label>
+                            <input type="text" id="edit-assetTagNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Serial/Key</label>
+                            <input type="text" id="edit-serialNumber">
+                        </div>
+                        <div class="form-group">
+                            <label>Device Type *</label>
+                            <input type="text" id="edit-deviceType" list="edit-deviceType-list" required
+                                placeholder="Pick or type (e.g. Laptop)" autocomplete="off">
+                            <datalist id="edit-deviceType-list">
+                                <option value="Laptop"></option>
+                                <option value="Desktop"></option>
+                                <option value="Server"></option>
+                                <option value="Printer"></option>
+                                <option value="Monitor"></option>
+                                <option value="Software"></option>
+                                <option value="Networking Device"></option>
+                            </datalist>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-plant">Plant *</label>
+                            <select id="edit-plant" required>
+                                <option value="">Select Plant</option>
+                                <option value="Markal - Udrain">Markal - Udrain</option>
+                                <option value="Pipe Plant">Pipe Plant</option>
+                                <option value="Bhawdi">Bhawdi</option>
+                                <option value="Nere">Nere</option>
+                                <option value="Head Office">Head Office</option>
+                                <option value="Salumbre">Salumbre</option>
+                                <option value="Admixture">Admixture</option>
+                                <option value="DMM">DMM</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Make & Model</label>
+                            <input type="text" id="edit-make" placeholder="e.g. Dell Latitude 5420">
+                        </div>
+                        <div class="form-group" style="display: none;">
+                            <label>Model</label>
+                            <input type="text" id="edit-model">
+                        </div>
+                        <div class="form-group">
+                            <label>Assign Date</label>
+                            <input type="date" id="edit-purchaseDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-warrantyEndDate" id="edit-validDateLabel">Valid Date</label>
+                            <input type="date" id="edit-warrantyEndDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Remark</label>
+                            <input type="text" id="edit-remark" placeholder="Any note about the asset">
+                        </div>
+                        <div class="form-group">
+                            <label>Status *</label>
+                            <select id="edit-status" required>
+                                <option value="In Stock">In Stock</option>
+                                <option value="In Use">In Use</option>
+                                <option value="Under Repair">Under Repair</option>
+                                <option value="Damaged">Damaged</option>
+                                <option value="Lost">Lost</option>
+                                <option value="Returned">Returned</option>
+                                <option value="Scrapped">Scrapped</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Employee Name</label>
+                            <input type="text" id="edit-assignedToName" placeholder="Employee Name">
+                        </div>
+                        <div class="form-group">
+                            <label>Employee ID</label>
+                            <input type="text" id="edit-employeeId" placeholder="Emp ID">
+                        </div>
+                        <div class="form-group">
+                            <label>Manager Name</label>
+                            <input type="text" id="edit-vendorName" placeholder="Reporting Manager">
+                        </div>
+                        <div class="form-group">
+                            <label>Ownership *</label>
+                            <select id="edit-ownership" required>
+                                <option value="SNEH">SNEH</option>
+                                <option value="Rental">Rental</option>
+                            </select>
+                        </div>
+                        <!-- Shown only while Ownership is Rental -->
+                        <div class="form-group rent-field" id="edit-rentalChargesGroup" hidden>
+                            <label for="edit-rentalCharges">Rental Charges (₹)</label>
+                            <div class="rent-input-wrap">
+                                <span class="rent-prefix" aria-hidden="true">₹</span>
+                                <input type="text" id="edit-rentalCharges" inputmode="decimal" autocomplete="off"
+                                    placeholder="Enter price, e.g. 1500">
+                            </div>
+                        </div>
+                        <div class="form-group" style="display: none;">
+                            <label>Assigned By</label>
+                            <input type="text" id="edit-assignedBy" placeholder="Admin Name">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-btn" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="primary-btn"><i class="fa-solid fa-save"></i> Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Set Temporary Password (Super Admin) -->
+    <div id="temp-password-modal" class="modal">
+        <div class="modal-content size-sm">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <h2><i class="fa-solid fa-user-lock"></i> Set Temporary Password</h2>
+                    <p>User: <strong id="tp-username">—</strong></p>
+                </div>
+                <span class="close" onclick="closeTempPassword()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="tp-form" autocomplete="off" novalidate>
+                    <ol class="pw-flow">
+                        <li>You set a temporary password and give it to the user.</li>
+                        <li>The user signs in with it and must choose a new password (valid 24 hours).</li>
+                        <li>Their current sessions are signed out right away.</li>
+                    </ol>
+                    <div class="form-group">
+                        <label for="tp-password">Temporary Password</label>
+                        <div class="pw-temp-row">
+                            <input type="text" id="tp-password" class="pw-temp-input" maxlength="72" spellcheck="false" autocomplete="off">
+                            <button type="button" class="secondary-btn btn-sm" id="tp-regenerate" title="New suggestion"><i class="fa-solid fa-rotate"></i></button>
+                            <button type="button" class="secondary-btn btn-sm" id="tp-copy" title="Copy"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                        <small class="field-hint">Auto-generated - or type your own (8+ characters, a letter and a number)</small>
+                    </div>
+                    <div class="rp-error" id="tp-error" role="alert" hidden></div>
+                    <div class="rp-actions">
+                        <button type="button" class="secondary-btn" onclick="closeTempPassword()">Cancel</button>
+                        <button type="submit" class="primary-btn" id="tp-submit"><i class="fa-solid fa-user-lock"></i> Set Temporary Password</button>
+                    </div>
+                </form>
+
+                <div id="tp-done" hidden>
+                    <div class="rp-note ok"><i class="fa-solid fa-circle-check"></i> Temporary password set for <strong id="tp-done-user"></strong>.
+                        Give it to the user - it is not shown again.</div>
+                    <div class="pw-reveal"><span id="tp-done-password"></span></div>
+                    <p class="field-hint">Valid until <strong id="tp-done-expiry"></strong>. At sign-in the user must set a new password.</p>
+                    <div class="rp-actions">
+                        <button type="button" class="secondary-btn" id="tp-done-copy"><i class="fa-regular fa-copy"></i> Copy message for user</button>
+                        <button type="button" class="primary-btn" onclick="closeTempPassword()">Done</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Super Admin: set own password (new + confirm) -->
+    <div id="own-password-modal" class="modal">
+        <div class="modal-content size-sm">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <h2><i class="fa-solid fa-key"></i> Set My Password</h2>
+                    <p>Account: <strong id="op-username">—</strong></p>
+                </div>
+                <span class="close" onclick="closeOwnPassword()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="op-form" autocomplete="off" novalidate>
+                    <div class="form-group">
+                        <label for="op-new">New Password</label>
+                        <div class="rp-pass-wrap">
+                            <input type="password" id="op-new" data-pw="1" autocomplete="new-password" maxlength="72">
+                            <button type="button" class="rp-eye op-eye" data-for="op-new" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="op-confirm">Confirm Password</label>
+                        <div class="rp-pass-wrap">
+                            <input type="password" id="op-confirm" data-pw="1" autocomplete="new-password" maxlength="72">
+                            <button type="button" class="rp-eye op-eye" data-for="op-confirm" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <ul class="rp-rules" id="op-rules">
+                        <li data-rule="len">At least 8 characters</li>
+                        <li data-rule="mix">At least one letter and one number</li>
+                        <li data-rule="space">No spaces</li>
+                        <li data-rule="user">Does not contain the username</li>
+                        <li data-rule="match">Both passwords match</li>
+                    </ul>
+                    <p class="field-hint">Other devices signed in with this account will be signed out.</p>
+                    <div class="rp-error" id="op-error" role="alert" hidden></div>
+                    <div class="rp-actions">
+                        <button type="button" class="secondary-btn" onclick="closeOwnPassword()">Cancel</button>
+                        <button type="submit" class="primary-btn" id="op-submit" disabled><i class="fa-solid fa-floppy-disk"></i> Save Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- One user's own access (instead of their role's) -->
+    <div id="user-access-modal" class="modal">
+        <div class="modal-content size-md">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <h2><i class="fa-solid fa-user-gear"></i> Access for <span id="ua-username">—</span></h2>
+                    <p>Role: <strong id="ua-role">—</strong></p>
+                </div>
+                <span class="close" onclick="closeUserAccess()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="ua-mode" role="radiogroup" aria-label="Access type">
+                    <label class="ua-option">
+                        <input type="radio" name="ua-mode" value="role" id="ua-mode-role">
+                        <span><strong>Same as role</strong><small>Uses the <b id="ua-role-name">role</b> permissions. Changes to the role apply to this user too.</small></span>
+                    </label>
+                    <label class="ua-option">
+                        <input type="radio" name="ua-mode" value="custom" id="ua-mode-custom">
+                        <span><strong>Custom access</strong><small>Only this user - tick exactly what they may open and do.</small></span>
+                    </label>
+                </div>
+                <div class="checkbox-group perm-grid" id="ua-perms">
+                    <label class="check-row"><input type="checkbox" class="ua-perm" value="index.html" checked disabled> Dashboard</label>
+                    <label class="check-row"><input type="checkbox" class="ua-perm" value="assets.html"> Asset Master (Add)</label>
+                    <label class="check-row"><input type="checkbox" class="ua-perm" value="edit_asset"> Edit Asset</label>
+                    <label class="check-row"><input type="checkbox" class="ua-perm" value="delete_asset"> Delete Asset</label>
+                    <label class="check-row"><input type="checkbox" class="ua-perm" value="warranty.html"> Warranty Mgmt</label>
+                    <label class="check-row"><input type="checkbox" class="ua-perm" value="reports.html"> Reports</label>
+                    <label class="check-row"><input type="checkbox" class="ua-perm" value="settings.html"> Settings</label>
+                </div>
+                <p class="field-hint" id="ua-hint"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" onclick="closeUserAccess()">Cancel</button>
+                <button type="button" class="primary-btn" id="ua-save" onclick="saveUserAccess()"><i class="fa-solid fa-save"></i> Save Access</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout confirmation (sidebar logout button -> main.js confirmLogout) -->
+    <div id="logout-modal" class="lo-overlay" role="dialog" aria-modal="true" aria-labelledby="lo-title" hidden>
+        <div class="lo-card">
+            <div class="lo-icon" aria-hidden="true">
+                <span class="lo-ring"></span>
+                <span class="lo-ring r2"></span>
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </div>
+            <h2 id="lo-title">Logout?</h2>
+            <p>You are signed in as <strong id="lo-user">—</strong>.<br>Are you sure you want to logout?</p>
+            <div class="lo-actions">
+                <button type="button" class="lo-cancel" id="lo-cancel">Cancel</button>
+                <button type="button" class="lo-yes" id="lo-yes"><i class="fa-solid fa-power-off"></i> Yes, Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role Edit Modal -->
+    <div id="role-edit-modal" class="modal aurora-modal">
+        <div class="modal-content size-lg">
+            <div class="modal-header">
+                <h2 id="editing-role-name">
+                    <i class="fa-solid fa-user-shield"></i> Editing Role
+                </h2>
+                <span class="close" onclick="cancelRoleEdit()">&times;</span>
+            </div>
+
+            <div class="modal-body">
+                <div class="checkbox-group perm-grid">
+                    <label class="check-row"><input type="checkbox" class="perm-checkbox" value="index.html">
+                        Dashboard</label>
+                    <label class="check-row"><input type="checkbox" class="perm-checkbox" value="assets.html"> Asset
+                        Master (Add)</label>
+                    <label class="check-row"><input type="checkbox" class="perm-checkbox" value="edit_asset"> Edit
+                        Asset</label>
+                    <label class="check-row"><input type="checkbox" class="perm-checkbox" value="delete_asset">
+                        Delete Asset</label>
+                    <label class="check-row"><input type="checkbox" class="perm-checkbox" value="warranty.html">
+                        Warranty Mgmt</label>
+                    <label class="check-row"><input type="checkbox" class="perm-checkbox" value="reports.html">
+                        Reports</label>
+                    <label class="check-row"><input type="checkbox" class="perm-checkbox" value="settings.html">
+                        Settings</label>
+                </div>
+
+                <h3 class="sub-heading">
+                    <i class="fa-solid fa-users"></i> Assigned Users
+                </h3>
+                <div id="role-users-list" class="role-users-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" onclick="cancelRoleEdit()">Cancel</button>
+                <button type="button" class="primary-btn" id="save-role-perms-btn" onclick="saveRolePermissions()"><i
+                        class="fa-solid fa-save"></i> Save Permissions</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

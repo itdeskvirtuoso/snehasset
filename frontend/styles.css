@@ -1,0 +1,1739 @@
+/* ============================================================
+   SNEH · IT ASSET MANAGER — ENTERPRISE SAAS DESIGN SYSTEM
+   styles.css      tokens, base, app shell, header band, sidebar
+   components.css  page content, KPI, panels, tables, buttons,
+                   forms, modals, confirm dialog, toasts
+   auth.css        login screen
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* ── 2. Design tokens ── */
+:root {
+    --font: 'Inter', system-ui, -apple-system, sans-serif;
+
+    /* Neutrals */
+    --bg-page: #ffffff;
+    --bg-secondary: #f8fafc;
+    --bg-tertiary: #f1f5f9;
+    --ink: #1a2233;
+    --ink-strong: #0f172a;
+    --ink-soft: #5b6472;
+    --ink-mute: #8b93a1;
+    --line: rgba(15, 23, 42, 0.08);
+    --line-soft: rgba(15, 23, 42, 0.05);
+    --border: #e2e8f0;
+
+    /* Brand + accents */
+    --brand: #2563eb;
+    --brand-hover: #1d4ed8;
+    --brand-light: rgba(37, 99, 235, 0.10);
+    --indigo: #4f46e5;
+    --indigo-2: #6366f1;
+    --violet: #7c3aed;
+    --green: #16a34a;
+    --amber: #d97706;
+    --teal: #0d9488;
+    --red: #ef4444;
+    --maroon: #be123c;
+
+    /* Radius */
+    --r-sm: 4px;
+    --r-md: 6px;
+    --r-btn: 8px;
+    --r-search: 10px;
+    --r-card: 10px;
+    --r-card-lg: 12px;
+    --r-modal: 14px;
+    --r-dialog: 22px;
+
+    /* Shadows */
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -16px rgba(15, 23, 42, .28);
+    --shadow-kpi: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 20px -12px rgba(15, 23, 42, .14);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, .10), 0 4px 6px -2px rgba(0, 0, 0, .05);
+
+    /* Motion */
+    --ease: cubic-bezier(.25, .8, .25, 1);
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --t-ui: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+
+    /* Layout */
+    --hdr-h: 100px;
+    --sidebar-width: 236px;
+    --sidebar-rail: 66px;
+    --app-zoom: 1;
+
+    /* Legacy aliases — referenced by inline styles generated in main.js */
+    --bg-app: var(--bg-secondary);
+    --bg-card: #ffffff;
+    --bg-card-solid: #ffffff;
+    --surface: #ffffff;
+    --text-main: var(--ink);
+    --text-muted: var(--ink-soft);
+    --text-light: var(--ink-mute);
+    --border-soft: var(--line-soft);
+    --primary: var(--brand);
+    --blue-primary: var(--brand);
+    --red-primary: var(--brand);
+    --red-hover: var(--brand-hover);
+    --red-light: var(--brand-light);
+    --red-glow: rgba(37, 99, 235, 0.25);
+    --danger: var(--red);
+    --status-green: var(--green);
+    --status-green-bg: rgba(22, 163, 74, 0.10);
+    --status-orange: var(--amber);
+    --status-orange-bg: rgba(217, 119, 6, 0.10);
+}
+
+/* Fixed desktop scale (section 11).
+   Raised from 0.8 / 0.9 so the whole site reads larger: text, icons and spacing
+   all grow together, so the design keeps its proportions. */
+@media (min-width: 981px) {
+    :root { --app-zoom: 0.9; }
+}
+
+@media (min-width: 1800px) {
+    :root { --app-zoom: 1; }
+}
+
+/* ── Reset / base ── */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 11.5px;
+    touch-action: pan-x pan-y;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    font-family: var(--font);
+    font-size: 1.26rem;
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+    color: var(--ink);
+    background: var(--bg-secondary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: tabular-nums;
+}
+
+body.app-body {
+    height: 100vh;
+    overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    letter-spacing: inherit;
+}
+
+table,
+input[type="number"] {
+    font-variant-numeric: tabular-nums;
+}
+
+a {
+    color: var(--brand);
+}
+
+:focus-visible {
+    outline: 2px solid var(--indigo-2);
+    outline-offset: 2px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f8fafc; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+* { scrollbar-width: thin; scrollbar-color: #cbd5e1 #f8fafc; }
+
+/* ============================================================
+   3. APP SHELL
+   ============================================================ */
+#app-root {
+    zoom: var(--app-zoom);
+    width: calc(100vw / var(--app-zoom));
+    height: calc(100vh / var(--app-zoom));
+    overflow: hidden;
+    position: relative;
+}
+
+.app-container {
+    display: flex;
+    height: 100%;
+    width: 100%;
+}
+
+.main-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--hdr-h);
+    height: 100%;
+}
+
+.content-area {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* the scrollbar's space is always reserved, so pages don't shift sideways when a short
+       page (scrollbar gone) and a long page (scrollbar back) swap */
+    scrollbar-gutter: stable;
+    padding: 24px;
+    background: var(--bg-secondary);
+}
+
+.content-area::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, .3);
+}
+
+.content-area::-webkit-scrollbar-thumb:hover {
+    background: rgba(79, 70, 229, .5);
+}
+
+/* ============================================================
+   4. HEADER "SKY BAND"
+   ============================================================ */
+.app-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: calc(100vw / var(--app-zoom));
+    height: var(--hdr-h);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 28px;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+        radial-gradient(55% 170% at 90% 0%, rgba(196, 181, 253, .6) 0%, transparent 62%),
+        radial-gradient(40% 130% at 32% 125%, rgba(191, 219, 254, .9) 0%, transparent 62%),
+        linear-gradient(100deg, #f8fbff 0%, #eaf1ff 28%, #dfe7ff 55%, #d9dcfd 72%, #e4dcff 88%, #ece4ff 100%);
+    border-bottom: 1px solid rgba(99, 102, 241, .16);
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 8px 22px -14px rgba(49, 46, 129, .45);
+}
+
+.hdr-enter {
+    animation: hdrEnter .6s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.hdr-brand.hdr-enter { animation-delay: 0s; }
+.hdr-controls.hdr-enter { animation-delay: .1s; }
+.hdr-tagline.hdr-enter { animation-delay: .32s; }
+
+@keyframes hdrEnter {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Hamburger (tablet/phone only) */
+.mobile-menu-btn {
+    display: none;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--r-btn);
+    border: 1px solid rgba(99, 102, 241, .25);
+    background: rgba(255, 255, 255, .7);
+    color: var(--indigo);
+    font-size: 1.557rem;
+    cursor: pointer;
+    transition: var(--t-ui);
+}
+
+.mobile-menu-btn:hover {
+    background: #fff;
+}
+
+/* Brand block */
+.hdr-brand {
+    margin-left: 26px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+    text-decoration: none;
+}
+
+.hdr-logo {
+    display: flex;
+    align-items: center;
+    transition: transform .3s var(--ease);
+    transform-origin: left center;
+}
+
+.hdr-brand:hover .hdr-logo {
+    transform: scale(1.03);
+}
+
+/* The SNEH logo (sneh-logo.png: chain-link mark + SNEH wordmark). Its width sets the
+   brand block's width, and the subtitle below is spread to match it. */
+.hdr-mark {
+    position: relative;
+    display: block;
+    line-height: 0;
+}
+
+.hdr-mark img {
+    display: block;
+    height: 50px;
+    width: auto;
+    filter: drop-shadow(0 1px 1px rgba(255, 255, 255, .7));
+}
+
+/* white diagonal light sweep, masked to the logo's own letter shapes */
+.hdr-mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, .9) 50%, transparent 60%) no-repeat;
+    background-size: 250% 100%;
+    background-position: 160% 0;
+    -webkit-mask: url(sneh-logo.png) center / 100% 100% no-repeat;
+    mask: url(sneh-logo.png) center / 100% 100% no-repeat;
+    animation: markSweep 6s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes markSweep {
+    0%, 70% { background-position: 160% 0; }
+    100% { background-position: -60% 0; }
+}
+
+.hdr-wordmark {
+    position: relative;
+    flex: 1 1 auto;
+    font-size: 2.502rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    line-height: 1;
+    white-space: nowrap;
+    /* white diagonal light sweep, clipped to the letter shapes */
+    background:
+        linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, .95) 50%, transparent 60%) no-repeat,
+        linear-gradient(var(--maroon), var(--maroon));
+    background-size: 250% 100%, 100% 100%;
+    background-position: 160% 0, 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: logoSweep 6s ease-in-out infinite;
+}
+
+@keyframes logoSweep {
+    0%, 70% { background-position: 160% 0, 0 0; }
+    100% { background-position: -60% 0, 0 0; }
+}
+
+/* tracked out so it spans the logo's full width (50px logo = ~221px);
+   the negative right margin cancels the trailing space of the last letter.
+   SNEH navy text with the logo's orange/blue as a thin rule above it. */
+.hdr-subtitle {
+    position: relative;
+    margin-top: 5px;
+    padding-top: 5px;
+    margin-right: -.3em;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .3em;
+    color: #1a325a;
+    white-space: nowrap;
+}
+
+.hdr-subtitle::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: .3em;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #007ab4 0%, #007ab4 38%, #e85222 62%, #e85222 100%);
+    opacity: .85;
+}
+
+/* Slideshow band — full-bleed banners behind the header.
+   Each banner covers the band and crossfades in with a slow settle-zoom.
+   --fy is the banner's focal row, so its headline stays inside the 100px strip;
+   the mask melts the art into the brand on the left and the controls on the
+   right. app-shell.js moves .is-active; the dot's progress fill drives timing. */
+.hdr-slideshow {
+    --hold: 6s;
+    --fade: 1.2s;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 250px;
+    right: 430px;
+    z-index: 1;
+}
+
+.hdr-slides {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+}
+
+/* soft light wash so the art sits inside the band instead of on top of it */
+.hdr-slides::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .18), transparent 35%, transparent 70%, rgba(49, 46, 129, .14));
+    pointer-events: none;
+}
+
+.hdr-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: var(--img, linear-gradient(120deg, #bfdbfe, #ddd6fe)) 50% var(--fy, 50%) / cover no-repeat;
+    transform: scale(1.08);
+    transform-origin: 50% var(--fy, 50%);
+    /* outgoing slide keeps its zoom while fading, then resets unseen */
+    transition: opacity var(--fade) ease, transform 0s linear var(--fade);
+}
+
+.hdr-slide.is-active,
+.hdr-slideshow:not(.is-ready) .hdr-slide:first-child {
+    z-index: 1;
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity var(--fade) ease, transform calc(var(--hold) + var(--fade)) ease-out;
+}
+
+/* dark glass pill of dots, tucked under the brand; the active dot fills over --hold */
+.hdr-dots {
+    position: absolute;
+    left: 80px;
+    bottom: 12px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, .3);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 4px 10px -6px rgba(15, 23, 42, .5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.hdr-dots i {
+    position: relative;
+    width: 5px;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .6);
+    cursor: pointer;
+    transition: width .4s var(--ease);
+}
+
+.hdr-dots i:hover { background: #fff; }
+
+.hdr-dots i.on {
+    width: 20px;
+    background: rgba(255, 255, 255, .35);
+}
+
+.hdr-dots i.on::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #fff, #c7d2fe);
+    transform-origin: left center;
+    animation: dotFill var(--hold) linear both;
+}
+
+.hdr-slideshow.is-paused .hdr-dots i.on::after {
+    animation-play-state: paused;
+}
+
+@keyframes dotFill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+/* Right controls */
+.hdr-controls {
+    flex: 0 1 320px;
+    min-width: 230px;
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    z-index: 3;
+}
+
+.hdr-surface {
+    height: 32px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border-radius: var(--r-search);
+    border: 1px solid transparent;
+    background:
+        linear-gradient(180deg, #fff, #f7f8ff) padding-box,
+        linear-gradient(120deg, rgba(99, 102, 241, .55), rgba(191, 219, 254, .9) 45%, rgba(167, 139, 250, .6)) border-box;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 12px -8px rgba(79, 70, 229, .45);
+    transition: box-shadow .18s ease;
+}
+
+.search-bar {
+    position: relative;
+}
+
+.search-bar > i {
+    font-size: 13px;
+    color: var(--indigo);
+}
+
+.search-bar input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 15px;
+    color: #0f172a;
+}
+
+.search-bar input::placeholder {
+    color: var(--ink-mute);
+}
+
+.kbd-chip {
+    flex: 0 0 auto;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 3px 6px;
+    color: var(--indigo);
+    background: linear-gradient(#eef2ff, #e0e7ff);
+    border: 1px solid rgba(99, 102, 241, .25);
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.search-bar:focus-within {
+    background:
+        linear-gradient(180deg, #fff, #f7f8ff) padding-box,
+        linear-gradient(120deg, #6366f1, #8b5cf6) border-box;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 3px rgba(99, 102, 241, .18);
+}
+
+.search-bar:focus-within .kbd-chip {
+    display: none;
+}
+
+/* Current-item read-out chip */
+.hdr-chip {
+    cursor: pointer;
+    font-size: 14.4px;
+    color: var(--ink-strong);
+    text-align: left;
+}
+
+.hdr-chip:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 6px 14px -8px rgba(79, 70, 229, .55);
+}
+
+.hdr-chip:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, .25);
+}
+
+.hdr-user-avatar {
+    position: relative;
+    isolation: isolate;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #a5b4fc, #6366f1 50%, #7c3aed);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: 0 3px 8px rgba(99, 102, 241, .4);
+}
+
+/* Header chip: the same rotating colour ring, thinner */
+.hdr-user-avatar::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(#2563eb, #7c3aed, #ec4899, #f59e0b, #10b981, #2563eb);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+    animation: avatarSpin 4s linear infinite;
+}
+
+#hdr-user:hover .hdr-user-avatar::before { animation-duration: 1.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar,
+    .avatar::before,
+    .avatar::after,
+    .hdr-user-avatar::before {
+        animation: none;
+    }
+}
+
+.hdr-chip-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+}
+
+.hdr-chip-value {
+    flex: 1 1 auto;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hdr-user-role {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(99, 102, 241, .25);
+    background: #eef2ff;
+    color: var(--indigo);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    white-space: nowrap;
+}
+
+.hdr-user-role[data-role="Employee"] {
+    border-color: rgba(13, 148, 136, .25);
+    background: #ecfdf5;
+    color: #0f766e;
+}
+
+.hdr-user-role:empty {
+    display: none;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 1.16rem;
+    color: var(--ink-mute);
+}
+
+/* Search results dropdown. main.js moves it to <body> and places it under the
+   search bar, because the header clips (overflow + animated transform) anything inside it. */
+.search-dropdown {
+    position: fixed;
+    top: 0;
+    left: 0;
+    zoom: var(--app-zoom);
+    width: 440px;
+    max-height: min(460px, 70vh);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, .28), 0 0 0 1px rgba(99, 102, 241, .06);
+    z-index: 8500; /* above header (50) and sidebar drawer (8000), below modals (9000+) */
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity .16s ease, transform .16s ease, visibility .16s;
+}
+
+.search-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.search-dropdown-head {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    font-size: 1.16rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    background: #f8fafc;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.search-dropdown-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+}
+
+.search-result-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: background .12s ease, border-color .12s ease;
+}
+
+.search-result-item:last-child { border-bottom: 0; }
+.search-result-item:hover,
+.search-result-item.active { background: #eef2ff; border-left-color: var(--indigo); }
+.search-result-info { min-width: 0; }
+.search-result-info h4 { font-size: 1.16rem; font-weight: 600; color: var(--ink-strong); }
+.search-result-info h4 small { font-size: 1.16rem; font-weight: 500; color: var(--ink-mute); }
+.search-result-info p { font-size: 1.16rem; color: var(--ink-soft); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-result-info mark { padding: 0 1px; border-radius: 3px; background: #fde68a; color: inherit; }
+.search-result-item .status-badge { flex: 0 0 auto; }
+
+.search-dropdown-empty {
+    padding: 22px 14px;
+    text-align: center;
+    font-size: 1.16rem;
+    color: var(--ink-soft);
+}
+
+.search-dropdown-foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    font-size: 1.16rem;
+    color: var(--ink-mute);
+    background: #f8fafc;
+    border-top: 1px solid var(--line-soft);
+}
+
+.search-dropdown-foot button {
+    border: 0;
+    background: none;
+    color: var(--indigo);
+    font-weight: 600;
+    font-size: 1.16rem;
+    cursor: pointer;
+}
+
+.search-dropdown-foot button:hover { text-decoration: underline; }
+
+/* Tagline */
+.hdr-tagline {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    line-height: 1.35;
+    text-transform: uppercase;
+    background: linear-gradient(100deg, #1e293b 0%, #1e293b 40%, #7c3aed 48%, #2563eb 54%, #1e293b 62%, #1e293b 100%);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: taglineSweep 6s ease-in-out infinite;
+}
+
+.hdr-tagline::before,
+.hdr-tagline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 1.5px;
+}
+
+.hdr-tagline::before {
+    top: 0;
+    bottom: 0;
+    border-radius: 2px;
+    background-color: rgba(71, 85, 105, .3);
+    animation: dividerBlink 6s linear infinite;
+}
+
+.hdr-tagline::after {
+    top: 0;
+    height: 14px;
+    background: linear-gradient(transparent, #6366f1, transparent);
+    animation: dividerRun 6s ease-in-out infinite;
+}
+
+@keyframes taglineSweep {
+    0%, 30% { background-position: 100% 0; }
+    80%, 100% { background-position: 0% 0; }
+}
+
+/* The light runs down the divider and fades as it lands... */
+@keyframes dividerRun {
+    0% { transform: translateY(-14px); opacity: 0; }
+    10% { opacity: 1; }
+    46% { transform: translateY(46px); opacity: 1; }
+    52%, 100% { transform: translateY(46px); opacity: 0; }
+}
+
+/* ...then the whole divider blinks twice. Same 6s cycle and the same
+   52–64% window as drlCycle, so it flashes together with the header strip. */
+@keyframes dividerBlink {
+    0%, 48%, 64%, 100% { background-color: rgba(71, 85, 105, .3); box-shadow: 0 0 0 0 rgba(129, 140, 248, 0); }
+    52%, 60% { background-color: #818cf8; box-shadow: 0 0 6px 1px rgba(129, 140, 248, .85), 0 0 14px 2px rgba(96, 165, 250, .4); }
+    56% { background-color: rgba(129, 140, 248, .45); box-shadow: 0 0 3px 0 rgba(129, 140, 248, .4); }
+}
+
+/* Decoration */
+.hdr-deco {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 55%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.hdr-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(28px);
+    opacity: .45;
+    animation: orbDrift 14s ease-in-out infinite alternate;
+}
+
+.hdr-orb.o1 { width: 180px; height: 90px; right: 8%; top: -30px; background: rgba(196, 181, 253, .8); }
+.hdr-orb.o2 { width: 140px; height: 80px; right: 38%; bottom: -40px; background: rgba(147, 197, 253, .7); animation-delay: -6s; }
+
+@keyframes orbDrift {
+    from { transform: translateX(0); }
+    to { transform: translateX(-40px); }
+}
+
+.hdr-circuit {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 100%;
+    opacity: .5;
+}
+
+.hdr-circuit path {
+    fill: none;
+    stroke: rgba(99, 102, 241, .35);
+    stroke-width: 1;
+}
+
+.hdr-circuit path.pulse {
+    stroke: rgba(99, 102, 241, .9);
+    stroke-dasharray: 18 260;
+    animation: circuitPulse 7s linear infinite;
+}
+
+.hdr-circuit path.pulse.p2 { animation-delay: -3.5s; }
+
+@keyframes circuitPulse {
+    from { stroke-dashoffset: 280; }
+    to { stroke-dashoffset: 0; }
+}
+
+.hdr-spotlight {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 260px;
+    height: 260px;
+    margin: -130px 0 0 -130px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, .55) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity .3s ease;
+    will-change: transform;
+}
+
+.app-header:hover .hdr-spotlight {
+    opacity: 1;
+}
+
+/* Bottom-edge DRL strip.
+   The band's bottom edge is 12px into .hdr-drl, so a 2px strip at top:11px
+   sits ON the edge (at top:0 it floated inside the band). It runs from the
+   left edge so it meets the sidebar strip in one corner, opens from that
+   corner, and fades out only on the right. */
+.hdr-drl {
+    position: fixed;
+    top: calc(var(--hdr-h) - 12px);
+    left: 0;
+    width: calc(100vw / var(--app-zoom));
+    height: 28px;
+    z-index: 51;
+    pointer-events: none;
+}
+
+.hdr-drl::before,
+.hdr-drl::after,
+.sidebar-drl::before,
+.sidebar-drl::after {
+    content: '';
+    position: absolute;
+    animation: drlCycle 6s linear infinite;
+}
+
+.hdr-drl::before {
+    left: 0;
+    right: 0;
+    top: 11px;
+    height: 2px;
+    background: linear-gradient(90deg, #fff 0%, #fff 94%, rgba(255, 255, 255, 0) 100%);
+    box-shadow: 0 0 2px #fff, 0 0 6px 1px rgba(224, 242, 254, .95), 0 1px 10px 1px rgba(96, 165, 250, .38);
+    transform-origin: var(--sidebar-width, 210px) center;
+}
+
+.hdr-drl::after {
+    left: 0;
+    right: 0;
+    top: 13px;
+    height: 12px;
+    background: linear-gradient(180deg, rgba(147, 197, 253, .3), rgba(147, 197, 253, 0));
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent);
+    transform-origin: var(--sidebar-width, 210px) top;
+}
+
+/* open (eased) - hold - two soft dips - hold - fade */
+@keyframes drlCycle {
+    0% { transform: scaleX(0); opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+    16% { transform: scaleX(1); opacity: 1; }
+    52% { opacity: 1; animation-timing-function: ease-in-out; }
+    56% { opacity: .3; animation-timing-function: ease-in-out; }
+    60% { opacity: 1; animation-timing-function: ease-in-out; }
+    64% { opacity: .3; animation-timing-function: ease-in-out; }
+    68% { opacity: 1; }
+    88% { transform: scaleX(1); opacity: 1; animation-timing-function: ease-in; }
+    100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* ============================================================
+   5. SIDEBAR
+   ============================================================ */
+.sidebar {
+    width: var(--sidebar-width);
+    flex: 0 0 var(--sidebar-width);
+    margin-top: var(--hdr-h);
+    height: calc(100vh / var(--app-zoom) - var(--hdr-h));
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: linear-gradient(180deg, #fff, #f8fafc);
+    border-right: 1px solid var(--line);
+    z-index: 40;
+}
+
+/* The same strip upright on the sidebar edge: it starts AT the header edge
+   (top:-1px meets the header strip), is centred on the 1px border, opens
+   downward from the corner and fades out only at the bottom. */
+.sidebar-drl {
+    position: absolute;
+    top: -1px;
+    bottom: 10px;
+    right: -1.5px;
+    width: 2px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.sidebar-drl::before {
+    inset: 0;
+    background: linear-gradient(180deg, #fff 0%, #fff 92%, rgba(255, 255, 255, 0) 100%);
+    box-shadow: 0 0 2px #fff, 0 0 6px 1px rgba(224, 242, 254, .95), 1px 0 10px 1px rgba(96, 165, 250, .38);
+    transform-origin: center top;
+    animation-name: drlCycleY;
+}
+
+/* the soft light it throws onto the page */
+.sidebar-drl::after {
+    top: 2px;
+    bottom: 0;
+    left: 2px;
+    width: 12px;
+    background: linear-gradient(90deg, rgba(147, 197, 253, .3), rgba(147, 197, 253, 0));
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent);
+    mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent);
+    transform-origin: left top;
+    animation-name: drlCycleY;
+}
+
+/* drlCycle on the vertical axis - keep the timings equal so both blink together */
+@keyframes drlCycleY {
+    0% { transform: scaleY(0); opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+    16% { transform: scaleY(1); opacity: 1; }
+    52% { opacity: 1; animation-timing-function: ease-in-out; }
+    56% { opacity: .3; animation-timing-function: ease-in-out; }
+    60% { opacity: 1; animation-timing-function: ease-in-out; }
+    64% { opacity: .3; animation-timing-function: ease-in-out; }
+    68% { opacity: 1; }
+    88% { transform: scaleY(1); opacity: 1; animation-timing-function: ease-in; }
+    100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* Right scroll rail: the DRL strip once more, centred on the 6px scrollbar track
+   of .content-area (which runs from the header edge to the bottom). The rail
+   blinks with the header and sidebar strips; the beacon sits on the scrollbar
+   thumb and follows it (app-shell.js sets --thumb-top / --thumb-h). White
+   LED core like a car DRL; the cool-blue halo keeps it visible on the pale track. */
+.content-drl {
+    --thumb-top: 0px;
+    --thumb-h: 0px;
+    position: fixed;
+    top: var(--hdr-h);
+    bottom: 0;
+    right: 2px;
+    width: 2px;
+    pointer-events: none;
+    z-index: 45;
+}
+
+.content-drl::before,
+.content-drl::after {
+    content: '';
+    position: absolute;
+    border-radius: 3px;
+}
+
+.content-drl::before {
+    inset: 0;
+    background: linear-gradient(180deg, #fff 0%, #fff 92%, rgba(255, 255, 255, 0) 100%);
+    box-shadow: 0 0 2px #fff, 0 0 6px 1px rgba(224, 242, 254, .95), -1px 0 12px 2px rgba(96, 165, 250, .5);
+    transform-origin: center top;
+    animation: drlCycleY 6s linear infinite;
+}
+
+.content-drl::after {
+    top: 0;
+    left: -1px;
+    width: 4px;
+    height: var(--thumb-h);
+    transform: translateY(var(--thumb-top));
+    background: #fff;
+    box-shadow: 0 0 3px 1px #fff, 0 0 8px 2px rgba(224, 242, 254, .95), 0 0 18px 4px rgba(96, 165, 250, .55);
+    opacity: 0;
+    transition: opacity .25s ease;
+    animation: railBeacon 6s linear infinite;
+}
+
+.content-drl.is-scrollable::after { opacity: 1; }
+
+/* brighter when the strips are on, softer on their two dips (52–64%) */
+@keyframes railBeacon {
+    0%, 48%, 68%, 100% { filter: brightness(1); }
+    52%, 60% { filter: brightness(1.35); }
+    56%, 64% { filter: brightness(.7); }
+}
+
+.sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 10px 6px;
+    gap: 6px;
+}
+
+.menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 0;
+    background: transparent;
+    border-radius: 10px;
+    font-size: 1.16rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: var(--t-ui);
+}
+
+.menu-toggle:hover {
+    background: #f1f5f9;
+    color: var(--ink);
+}
+
+.menu-toggle i {
+    font-size: 1.16rem;
+}
+
+.mobile-menu-close {
+    display: none;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: var(--r-btn);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 1.386rem;
+    cursor: pointer;
+}
+
+.mobile-menu-close:hover { background: #f1f5f9; }
+
+/* Ownership scope switcher */
+.company-switcher {
+    display: flex;
+    gap: 4px;
+    margin: 6px 12px 10px;
+    padding: 4px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--line);
+    border-radius: var(--r-btn);
+}
+
+.switcher-btn {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 2px 7px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: transparent;
+    font-size: 1.16rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: var(--t-ui);
+}
+
+.switcher-btn:hover { color: var(--ink); }
+
+.switcher-btn.active {
+    background: #fff;
+    color: var(--brand);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+}
+
+/* Live asset count inside each ownership tab: All = SNEH + Rental */
+.switcher-count {
+    display: inline-block;
+    margin-left: 0;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, .07);
+    font-size: 1.16rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    color: inherit;
+    opacity: .85;
+}
+
+.switcher-btn.active .switcher-count {
+    background: rgba(79, 70, 229, .12);
+    opacity: 1;
+}
+
+.sidebar-nav {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 10px;
+}
+
+.nav-group:not(:has(li:not([style*="display: none"]))) {
+    display: none;
+}
+
+.nav-section-title {
+    padding: 16px 22px 7px;
+    font-size: 1.16rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+.nav-links {
+    list-style: none;
+}
+
+/* Menu item: coloured icon tile + label. Each page keeps its own colour (--nav-c). */
+.nav-links li a {
+    --nav-c: var(--brand);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 3px 12px;
+    padding: 8px 12px 8px 8px;
+    border-radius: 14px;
+    font-size: 1.26rem;
+    font-weight: 600;
+    letter-spacing: .005em;
+    color: #475569;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.nav-links li a[href="#index"] { --nav-c: #2563eb; }
+.nav-links li a[href="#assets"] { --nav-c: #7c3aed; }
+.nav-links li a[href="#warranty"] { --nav-c: #059669; }
+.nav-links li a[href="#reports"] { --nav-c: #ea580c; }
+.nav-links li a[href="#settings"] { --nav-c: #475569; }
+
+.nav-links li a i {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    font-size: 1.323rem;
+    color: var(--nav-c);
+    background: color-mix(in srgb, var(--nav-c) 12%, #fff);
+    transition: background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.nav-links li a:hover {
+    color: #0f172a;
+    background: color-mix(in srgb, var(--nav-c) 7%, #fff);
+    transform: translateX(2px);
+}
+
+.nav-links li a:hover i {
+    transform: scale(1.06);
+}
+
+/* Current page: filled icon tile, tinted row and an accent bar on the left */
+.nav-links li.active a {
+    color: var(--nav-c);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--nav-c) 14%, #fff), color-mix(in srgb, var(--nav-c) 4%, #fff));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nav-c) 18%, transparent);
+    font-weight: 700;
+}
+
+.nav-links li.active a::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--nav-c);
+}
+
+.nav-links li.active a i {
+    color: #fff;
+    background: linear-gradient(135deg, var(--nav-c), color-mix(in srgb, var(--nav-c) 70%, #000));
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--nav-c) 35%, transparent);
+}
+
+.nav-links li a:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+}
+
+.nav-label {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-badge {
+    margin-left: auto;
+    min-width: 18px;
+    padding: 1px 6px;
+    border-radius: 14px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 1.16rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Footer user block */
+.sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--line-soft);
+}
+
+.user-profile {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px;
+    margin: -4px;
+    border: 0;
+    border-radius: var(--r-btn);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--t-ui);
+}
+
+.user-profile:hover { background: #f1f5f9; }
+
+.avatar {
+    position: relative;
+    isolation: isolate;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #60a5fa, #2563eb 45%, #4f46e5 100%);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.449rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, .35);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, .35), inset 0 1px 1px rgba(255, 255, 255, .45);
+    transition: transform .3s var(--spring), box-shadow .3s ease;
+    animation: avatarBreathe 3.2s ease-in-out infinite;
+}
+
+/* Signed-in user's circle: a rotating colour ring around it ... */
+.avatar::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(#2563eb, #7c3aed, #ec4899, #f59e0b, #10b981, #2563eb);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    animation: avatarSpin 4s linear infinite;
+}
+
+/* ... and a green "online" dot that pulses */
+.avatar::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid #fff;
+    animation: avatarOnline 2s ease-out infinite;
+}
+
+.user-profile:hover .avatar,
+.user-profile:focus-visible .avatar {
+    transform: scale(1.08) rotate(-4deg);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, .45), inset 0 1px 1px rgba(255, 255, 255, .45);
+}
+
+.user-profile:hover .avatar::before,
+.user-profile:focus-visible .avatar::before {
+    animation-duration: 1.2s;
+}
+
+@keyframes avatarSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes avatarBreathe {
+    0%, 100% { box-shadow: 0 6px 16px rgba(37, 99, 235, .30), inset 0 1px 1px rgba(255, 255, 255, .45); }
+    50% { box-shadow: 0 6px 22px rgba(124, 58, 237, .45), inset 0 1px 1px rgba(255, 255, 255, .45); }
+}
+
+@keyframes avatarOnline {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, .55); }
+    70%, 100% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+}
+
+/* main.js sets an ui-avatars URL on #user-avatar; the initial underneath is the fallback */
+.avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    filter: hue-rotate(-40deg) saturate(1.1);
+}
+
+.user-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+#user-name {
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#user-role {
+    font-size: 1.16rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.logout-btn {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border: 0;
+    border-radius: var(--r-btn);
+    background: transparent;
+    color: var(--ink-mute);
+    cursor: pointer;
+    transition: var(--t-ui);
+}
+
+.logout-btn:hover {
+    background: rgba(239, 68, 68, .1);
+    color: var(--red);
+}
+
+/* ── Rail mode (desktop only) ── */
+@media (min-width: 981px) {
+    .sidebar-collapsed .sidebar {
+        width: var(--sidebar-rail);
+        flex-basis: var(--sidebar-rail);
+    }
+
+    /* the header strip opens from the sidebar corner, wherever it is */
+    .sidebar-collapsed .hdr-drl { --sidebar-width: var(--sidebar-rail); }
+
+    .sidebar-collapsed .menu-toggle span,
+    .sidebar-collapsed .company-switcher,
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .user-meta,
+    .sidebar-collapsed .logout-btn {
+        display: none;
+    }
+
+    .sidebar-collapsed .sidebar-top { justify-content: center; }
+    .sidebar-collapsed .menu-toggle { padding: 8px 12px; }
+
+    .sidebar-collapsed .nav-section-title {
+        font-size: 0;
+        height: 1px;
+        padding: 0;
+        margin: 10px 16px;
+        background: var(--line);
+    }
+
+    .sidebar-collapsed .nav-links li a,
+    .sidebar-collapsed .nav-links li.active a {
+        justify-content: center;
+        padding: 6px 0;
+        margin: 3px 10px;
+        border-radius: 14px;
+    }
+
+    .sidebar-collapsed .nav-links li.active a::before { left: -10px; }
+
+    .sidebar-collapsed .nav-badge {
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        min-width: 8px;
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        font-size: 0;
+    }
+
+    .sidebar-collapsed .sidebar-footer { justify-content: center; padding: 12px 0; }
+    .sidebar-collapsed .user-profile { flex: 0 0 auto; }
+}
+
+.rail-tooltip {
+    position: fixed;
+    z-index: 9500;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 14.4px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(-50%);
+    box-shadow: var(--shadow-lg);
+}
+
+.rail-tooltip::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background: #0f172a;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.drawer-backdrop {
+    display: none;
+}
+
+/* ============================================================
+   RESPONSIVE SHELL
+   ============================================================ */
+@media (max-width: 1360px) {
+    .hdr-tagline { font-size: 11.5px; }
+}
+
+@media (max-width: 980px) {
+    body.app-body {
+        height: auto;
+        overflow: auto;
+    }
+
+    #app-root {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .app-container { display: block; }
+
+    .app-header {
+        position: relative;
+        width: auto;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        margin: 0 0 4px;
+        padding: 12px 14px;
+    }
+
+    .mobile-menu-btn { display: inline-flex; }
+    .hdr-brand { margin-left: 0; }
+    .hdr-mark img { height: 24px; }
+    .hdr-subtitle { font-size: 10px; }
+
+    .hdr-controls {
+        flex: 1 1 100%;
+        min-width: 0;
+        margin-left: 0;
+    }
+
+    .hdr-slideshow,
+    .hdr-tagline,
+    .hdr-drl,
+    .hdr-deco,
+    .hdr-spotlight,
+    .sidebar-drl,
+    .content-drl {
+        display: none;
+    }
+
+    .search-dropdown {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        width: auto;
+    }
+
+    .main-content {
+        padding-top: 0;
+        height: auto;
+    }
+
+    .content-area {
+        overflow: visible;
+        padding: 16px 14px 24px;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        margin-top: 0;
+        height: 100vh;
+        width: min(82vw, 320px);
+        z-index: 8000;
+        transform: translateX(-102%);
+        transition: transform .28s var(--ease);
+        box-shadow: 8px 0 30px rgba(15, 23, 42, .18);
+    }
+
+    .sidebar.show-menu { transform: none; }
+    .mobile-menu-close { display: inline-flex; align-items: center; justify-content: center; }
+    .menu-toggle { pointer-events: none; }
+
+    .drawer-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 7990;
+        background: rgba(15, 23, 42, .45);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .2s ease, visibility .2s;
+    }
+
+    .sidebar.show-menu ~ .drawer-backdrop {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .hdr-dots i.on::after { transform: none; }
+    .hdr-spotlight { display: none; }
+}
+
+
+/* The hidden attribute must always win. Buttons such as .primary-btn set display:inline-flex,
+   which used to override it - e.g. "Add Login Access" stayed visible for Employee users. */
+[hidden] {
+    display: none !important;
+}
+
+/* ── Sidebar menu: animated icons + live warranty badge ──
+   Icons draw in the page colour (white on the open page), so they read on both tiles.
+   They move gently all the time; the open page's icon moves a little more. */
+.nav-links li a i.nav-ico svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    overflow: visible;
+}
+.nav-links li.active a i.nav-ico { --nav-plus: var(--nav-c); }
+.nav-svg * { transform-box: fill-box; }
+
+/* Dashboard: bars rise and fall, the ring turns */
+.nv-dash .nv-bar { transform-origin: center bottom; animation: nvBar 2.6s ease-in-out infinite; }
+.nv-dash .b2 { animation-delay: .35s; }
+.nv-dash .b3 { animation-delay: .7s; }
+.nv-dash .nv-ring { transform-origin: center; animation: nvSpin 6s linear infinite; }
+@keyframes nvBar { 0%, 100% { transform: scaleY(.55); } 50% { transform: scaleY(1); } }
+@keyframes nvSpin { to { transform: rotate(360deg); } }
+
+/* Asset Master: the "+" pulses, a glint crosses the screen */
+.nv-assets .nv-plus { transform-origin: center; animation: nvPulse 2.4s ease-in-out infinite; }
+.nv-assets .nv-glint { animation: nvGlint 3s ease-in-out infinite; }
+@keyframes nvPulse { 0%, 100% { transform: scale(.82); } 50% { transform: scale(1.08); } }
+@keyframes nvGlint { 0%, 60%, 100% { opacity: 0; transform: translateX(0); } 75% { opacity: .7; } 90% { opacity: 0; transform: translateX(8px); } }
+
+/* Warranty: the tick draws itself, a sheen sweeps the shield */
+.nv-warranty .nv-check { animation: nvDraw 3.2s ease-in-out infinite; }
+.nv-warranty .nv-sheen { transform-box: view-box; animation: nvSheen 3.2s ease-in-out infinite; }
+@keyframes nvDraw { 0% { stroke-dashoffset: 20; } 35%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 20; } }
+@keyframes nvSheen { 0%, 40% { transform: translateX(0) rotate(25deg); } 75%, 100% { transform: translateX(30px) rotate(25deg); } }
+
+/* Reports: lines write themselves, the little chart grows */
+.nv-reports .nv-line { transform-origin: left center; animation: nvType 3s steps(5, end) infinite; }
+.nv-reports .l2 { animation-delay: .3s; }
+.nv-reports .nv-bar { transform-origin: center bottom; animation: nvBar 2.6s ease-in-out infinite; }
+.nv-reports .b2 { animation-delay: .3s; }
+.nv-reports .b3 { animation-delay: .6s; }
+@keyframes nvType { 0% { transform: scaleX(0); } 40%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+
+/* Settings: two gears turning against each other */
+.nv-settings .nv-gear-big { transform-origin: center; animation: nvSpin 8s linear infinite; }
+.nv-settings .nv-gear-small { transform-origin: center; animation: nvSpin 5.3s linear infinite reverse; }
+
+/* The open page's icon moves a little faster */
+.nav-links li.active .nv-dash .nv-bar, .nav-links li.active .nv-reports .nv-bar { animation-duration: 1.8s; }
+.nav-links li.active .nv-settings .nv-gear-big { animation-duration: 5s; }
+.nav-links li.active .nv-settings .nv-gear-small { animation-duration: 3.3s; }
+
+/* Hover: the tile lifts with a soft glow in the page colour */
+.nav-links li a:hover i.nav-ico {
+    transform: translateY(-1px) scale(1.06);
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--nav-c) 28%, transparent);
+}
+
+/* Live badge on Warranty Mgmt: warranties expired or ending within 30 days */
+.nav-badge.nav-alert {
+    background: linear-gradient(135deg, #f97316, #dc2626);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, .45);
+    animation: nvAlert 2s ease-out infinite;
+    font-size: 1.16rem;
+    font-weight: 700;
+}
+.nav-badge.nav-alert[hidden] { display: none; }
+@keyframes nvAlert { 0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-svg *, .nav-badge.nav-alert { animation: none !important; }
+    .nv-warranty .nv-check { stroke-dashoffset: 0; }
+}
